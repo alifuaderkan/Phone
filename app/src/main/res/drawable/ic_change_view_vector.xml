@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS-style glyph -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M6,4 H8.6 A2,2 0 0 1 10.6,6 V8.6 A2,2 0 0 1 8.6,10.6 H6 A2,2 0 0 1 4,8.6 V6 A2,2 0 0 1 6,4 Z M15.4,4 H18 A2,2 0 0 1 20,6 V8.6 A2,2 0 0 1 18,10.6 H15.4 A2,2 0 0 1 13.4,8.6 V6 A2,2 0 0 1 15.4,4 Z M6,13.4 H8.6 A2,2 0 0 1 10.6,15.4 V18 A2,2 0 0 1 8.6,20 H6 A2,2 0 0 1 4,18 V15.4 A2,2 0 0 1 6,13.4 Z M15.4,13.4 H18 A2,2 0 0 1 20,15.4 V18 A2,2 0 0 1 18,20 H15.4 A2,2 0 0 1 13.4,18 V15.4 A2,2 0 0 1 15.4,13.4 Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

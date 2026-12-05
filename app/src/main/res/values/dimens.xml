@@ -88,4 +88,8 @@
     <dimen name="ios_caller_name_text_size">32sp</dimen>
     <dimen name="ios_keypad_asterisk_text_size">50dp</dimen>
     <dimen name="ios_keypad_letters_small_text_size">8dp</dimen>
+
+    <!-- iOS grouped settings -->
+    <dimen name="ios_card_row_horizontal_padding">16dp</dimen>
+    <dimen name="ios_card_page_bottom_padding">32dp</dimen>
 </resources>

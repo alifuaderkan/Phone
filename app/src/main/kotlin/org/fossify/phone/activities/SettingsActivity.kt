@@ -41,6 +41,7 @@ import org.fossify.phone.extensions.canLaunchAccountsConfiguration
 import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.launchAccountsConfiguration
 import org.fossify.phone.helpers.RecentsHelper
+import org.fossify.phone.helpers.applyIosSettingsStyle
 import org.fossify.phone.models.RecentCall
 import java.util.Locale
 import kotlin.system.exitProcess
@@ -83,7 +84,6 @@ class SettingsActivity : SimpleActivity() {
 
         binding.apply {
             setupEdgeToEdge(padBottomSystem = listOf(settingsNestedScrollview))
-            setupMaterialScrollListener(binding.settingsNestedScrollview, binding.settingsAppbar)
         }
     }
 
@@ -128,6 +128,8 @@ class SettingsActivity : SimpleActivity() {
                 it.setTextColor(getProperPrimaryColor())
             }
         }
+
+        applyIosSettingsStyle(binding.settingsHolder, binding.settingsToolbar)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

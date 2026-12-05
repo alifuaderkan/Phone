@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- marks the iOS-grouped settings list and its cards -->
+    <item name="ios_settings_grouped" type="id" />
+</resources>
