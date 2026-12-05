@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS-like contact row: name only in the contact list, avatar + label + info button in favorites -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/item_contact_frame"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/selector_clickable"
+    android:clickable="true"
+    android:focusable="true"
+    android:minHeight="@dimen/ios_row_min_height"
+    android:paddingStart="@dimen/ios_list_horizontal_margin"
+    android:paddingTop="@dimen/small_margin"
+    android:paddingEnd="@dimen/small_margin"
+    android:paddingBottom="@dimen/small_margin">
+
+    <ImageView
+        android:id="@+id/item_contact_image"
+        android:layout_width="@dimen/ios_avatar_size"
+        android:layout_height="@dimen/ios_avatar_size"
+        android:layout_marginEnd="@dimen/normal_margin"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_person_vector"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
+
+    <TextView
+        android:id="@+id/item_contact_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/normal_margin"
+        android:layout_marginEnd="@dimen/medium_margin"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAlignment="viewStart"
+        android:textDirection="locale"
+        android:textSize="@dimen/ios_body_text_size"
+        app:layout_constraintBottom_toTopOf="@+id/item_contact_subtitle"
+        app:layout_constraintEnd_toStartOf="@+id/drag_handle_icon"
+        app:layout_constraintStart_toEndOf="@+id/item_contact_image"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_goneMarginStart="0dp"
+        tools:text="John Doe" />
+
+    <TextView
+        android:id="@+id/item_contact_subtitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAlignment="viewStart"
+        android:textSize="@dimen/ios_subhead_text_size"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/item_contact_name"
+        app:layout_constraintStart_toStartOf="@+id/item_contact_name"
+        app:layout_constraintTop_toBottomOf="@+id/item_contact_name"
+        tools:text="mobile"
+        tools:visibility="visible" />
+
+    <ImageView
+        android:id="@+id/drag_handle_icon"
+        android:layout_width="@dimen/ios_info_button_size"
+        android:layout_height="@dimen/ios_info_button_size"
+        android:importantForAccessibility="no"
+        android:padding="@dimen/normal_margin"
+        android:src="@drawable/ic_drag_handle_vector"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/item_contact_info"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/item_contact_info"
+        android:layout_width="@dimen/ios_info_button_size"
+        android:layout_height="@dimen/ios_info_button_size"
+        android:background="@null"
+        android:contentDescription="@string/details"
+        android:padding="@dimen/ios_info_button_padding"
+        android:src="@drawable/ic_ios_info_circle"
+        android:stateListAnimator="@animator/ios_press_dim"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

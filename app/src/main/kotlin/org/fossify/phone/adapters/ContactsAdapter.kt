@@ -5,7 +5,10 @@ import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.graphics.drawable.Icon
 import android.net.Uri
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
 import android.view.*
 import android.widget.ImageView
@@ -17,7 +20,6 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
 import com.bumptech.glide.Glide
 import org.fossify.commons.adapters.MyRecyclerViewAdapter
-import org.fossify.commons.databinding.ItemContactWithoutNumberBinding
 import org.fossify.commons.databinding.ItemContactWithoutNumberGridBinding
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.*
@@ -29,12 +31,25 @@ import org.fossify.commons.models.contacts.Contact
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.phone.R
 import org.fossify.phone.activities.SimpleActivity
+import org.fossify.phone.databinding.ItemIosContactBinding
 import org.fossify.phone.extensions.areMultipleSIMsAvailable
 import org.fossify.phone.extensions.callContactWithSim
 import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.startContactDetailsIntent
+import org.fossify.phone.helpers.getIosAvatarDrawable
+import org.fossify.phone.helpers.getIosSecondaryTextColor
+import org.fossify.phone.helpers.getIosStyledName
 import org.fossify.phone.interfaces.RefreshItemsListener
 import java.util.Collections
+
+/** How a contact row looks in list mode, following the iOS Phone app. */
+enum class IosContactRowStyle {
+    /** Just the name with the sorted part in bold, like the iOS contact list. */
+    NAME_ONLY,
+
+    /** Photo, name, the number label and an info button, like iOS favorites. */
+    DETAILED,
+}
 
 class ContactsAdapter(
     activity: SimpleActivity,
@@ -46,6 +61,7 @@ class ContactsAdapter(
     private val showDeleteButton: Boolean = true,
     private val enableDrag: Boolean = false,
     private val allowLongClick: Boolean = true,
+    private val rowStyle: IosContactRowStyle = IosContactRowStyle.NAME_ONLY,
     itemClick: (Any) -> Unit,
     val profileIconClick: ((Any) -> Unit)? = null
 ) : MyRecyclerViewAdapter(activity, recyclerView, itemClick),
@@ -53,6 +69,8 @@ class ContactsAdapter(
 
     private var textToHighlight = highlightText
     var fontSize: Float = activity.getTextSize()
+    private val mediumMargin = resources.getDimensionPixelSize(R.dimen.medium_margin)
+    private val indexWidth = resources.getDimensionPixelSize(R.dimen.ios_index_width)
     private var touchHelper: ItemTouchHelper? = null
     private var startReorderDragListener: StartReorderDragListener? = null
     var onDragEndListener: (() -> Unit)? = null
@@ -352,22 +370,10 @@ class ContactsAdapter(
             root.setupViewBackground(activity)
             itemContactFrame.isSelected = selectedKeys.contains(contact.rawId)
 
-            itemContactImage.apply {
-                if (profileIconClick != null && viewType != VIEW_TYPE_GRID) {
-                    setBackgroundResource(R.drawable.selector_clickable_circle)
-
-                    setOnClickListener {
-                        if (!actModeCallback.isSelectable) {
-                            profileIconClick.invoke(contact)
-                        } else {
-                            holder.viewClicked(contact)
-                        }
-                    }
-                    setOnLongClickListener {
-                        holder.viewLongClicked()
-                        true
-                    }
-                }
+            val isDetailedRow = viewType == VIEW_TYPE_GRID || rowStyle == IosContactRowStyle.DETAILED
+            itemContactImage.beVisibleIf(isDetailedRow)
+            if (this is ItemIosContactBindingAdapter) {
+                setupIosRow(this.binding, contact, holder)
             }
 
             itemContactName.apply {
@@ -376,7 +382,7 @@ class ContactsAdapter(
 
                 val name = contact.getNameToDisplay()
                 text = if (textToHighlight.isEmpty()) {
-                    name
+                    if (isDetailedRow) name else contact.getIosStyledName(activity.config.sorting)
                 } else {
                     val normalizedName = name.normalizeString()
                     val normalizedSearchText = textToHighlight.normalizeString()
@@ -419,9 +425,73 @@ class ContactsAdapter(
                 }
             }
 
-            if (!activity.isDestroyed) {
-                SimpleContactsHelper(root.context).loadContactImage(contact.photoUri, itemContactImage, contact.getNameToDisplay())
+            if (!activity.isDestroyed && isDetailedRow) {
+                val name = contact.getNameToDisplay()
+                SimpleContactsHelper(root.context).loadContactImage(contact.photoUri, itemContactImage, name, activity.getIosAvatarDrawable(name))
             }
+        }
+    }
+
+    private fun setupIosRow(binding: ItemIosContactBinding, contact: Contact, holder: ViewHolder) {
+        val isDetailed = rowStyle == IosContactRowStyle.DETAILED
+        // plain rows share the end edge with the section index
+        val nameParams = binding.itemContactName.layoutParams as ViewGroup.MarginLayoutParams
+        val nameEndMargin = if (isDetailed) mediumMargin else indexWidth
+        if (nameParams.marginEnd != nameEndMargin) {
+            nameParams.marginEnd = nameEndMargin
+            binding.itemContactName.layoutParams = nameParams
+        }
+
+        binding.itemContactSubtitle.apply {
+            // while dialing, show the number that matches the typed digits
+            val matchingNumber = if (textToHighlight.isNotEmpty()) {
+                contact.phoneNumbers.firstOrNull { it.value.contains(textToHighlight) || it.normalizedNumber.contains(textToHighlight) }
+            } else {
+                null
+            }
+
+            val number = matchingNumber ?: contact.phoneNumbers.firstOrNull { it.isPrimary } ?: contact.phoneNumbers.firstOrNull()
+            val label = if (isDetailed && number != null) activity.getPhoneNumberTypeText(number.type, number.label) else ""
+            text = if (isDetailed && matchingNumber != null) {
+                TextUtils.concat("$label ", highlightDigits(matchingNumber.value, textToHighlight))
+            } else {
+                label
+            }
+
+            setTextColor(activity.getIosSecondaryTextColor())
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * SUBTITLE_TEXT_SCALE)
+            beVisibleIf(text.isNotEmpty())
+        }
+
+        binding.itemContactInfo.apply {
+            beVisibleIf(isDetailed && profileIconClick != null)
+            applyColorFilter(properPrimaryColor)
+            setOnClickListener {
+                if (!actModeCallback.isSelectable) {
+                    profileIconClick?.invoke(contact)
+                } else {
+                    holder.viewClicked(contact)
+                }
+            }
+
+            setOnLongClickListener {
+                holder.viewLongClicked()
+                true
+            }
+        }
+    }
+
+    /** Highlights the typed digits in a formatted number, skipping the spaces and dashes between them. */
+    private fun highlightDigits(number: String, digits: String): CharSequence {
+        val digitIndexes = number.indices.filter { number[it].isDigit() || number[it] in DIAL_SYMBOLS }
+        val start = digitIndexes.map { number[it] }.joinToString("").indexOf(digits)
+        if (digits.isEmpty() || start == -1) {
+            return number
+        }
+
+        return SpannableString(number).apply {
+            val end = digitIndexes[start + digits.length - 1] + 1
+            setSpan(ForegroundColorSpan(properPrimaryColor), digitIndexes[start], end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
 
@@ -495,11 +565,11 @@ class ContactsAdapter(
 
         data object ItemContact : Binding {
             override fun inflate(layoutInflater: LayoutInflater, viewGroup: ViewGroup, attachToRoot: Boolean): ItemViewBinding {
-                return ItemContactBindingAdapter(ItemContactWithoutNumberBinding.inflate(layoutInflater, viewGroup, attachToRoot))
+                return ItemIosContactBindingAdapter(ItemIosContactBinding.inflate(layoutInflater, viewGroup, attachToRoot))
             }
 
             override fun bind(view: View): ItemViewBinding {
-                return ItemContactBindingAdapter(ItemContactWithoutNumberBinding.bind(view))
+                return ItemIosContactBindingAdapter(ItemIosContactBinding.bind(view))
             }
         }
     }
@@ -520,12 +590,17 @@ class ContactsAdapter(
         override fun getRoot(): View = binding.root
     }
 
-    private class ItemContactBindingAdapter(val binding: ItemContactWithoutNumberBinding) : ItemViewBinding {
+    private class ItemIosContactBindingAdapter(val binding: ItemIosContactBinding) : ItemViewBinding {
         override val itemContactName = binding.itemContactName
         override val itemContactImage = binding.itemContactImage
         override val itemContactFrame = binding.itemContactFrame
         override val dragHandleIcon = binding.dragHandleIcon
 
         override fun getRoot(): View = binding.root
+    }
+
+    companion object {
+        private const val SUBTITLE_TEXT_SCALE = 0.875f
+        private const val DIAL_SYMBOLS = "+*#"
     }
 }

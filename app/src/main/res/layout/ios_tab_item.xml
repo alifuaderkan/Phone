@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:minHeight="@dimen/ios_tab_bar_height"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/ios_tab_item_padding_top"
+    android:paddingBottom="@dimen/small_margin">
+
+    <ImageView
+        android:id="@+id/tab_item_icon"
+        android:layout_width="@dimen/ios_tab_icon_size"
+        android:layout_height="@dimen/ios_tab_icon_size"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        tools:src="@drawable/ic_ios_tab_contacts" />
+
+    <TextView
+        android:id="@+id/tab_item_label"
+        style="@style/IosTabLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ios_tab_label_margin_top"
+        android:ellipsize="end"
+        android:importantForAccessibility="no"
+        tools:text="@string/contacts_tab" />
+
+</LinearLayout>

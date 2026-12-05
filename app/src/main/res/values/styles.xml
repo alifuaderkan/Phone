@@ -2,23 +2,74 @@
 
     <style name="AppTheme" parent="AppTheme.Base" />
 
-    <style name="DialpadButtonStyle">
-        <item name="android:background">@drawable/pill_background</item>
-        <item name="android:layout_marginStart">@dimen/small_margin</item>
-        <item name="android:layout_marginEnd">@dimen/small_margin</item>
-        <item name="android:paddingTop">@dimen/one_dp</item>
-    </style>
-
-    <style name="DialpadNumberStyle">
+    <!-- iOS-like typography and controls -->
+    <style name="IosLargeTitle">
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:includeFontPadding">false</item>
-        <item name="android:textSize">@dimen/dialpad_text_size</item>
-        <item name="android:layout_centerHorizontal">true</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">@dimen/ios_large_title_text_size</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="DialpadLetterStyle">
-        <item name="android:textSize">@dimen/dialpad_letters_text_size</item>
-        <item name="android:alpha">0.8</item>
-        <item name="android:layout_centerHorizontal">true</item>
+    <style name="IosNavTitle">
+        <item name="android:alpha">0</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">@dimen/ios_nav_title_text_size</item>
+    </style>
+
+    <style name="IosIndexTextAppearance">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/ios_index_text_size</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="IosTabLabel">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">@dimen/ios_tab_label_text_size</item>
+    </style>
+
+    <style name="IosKeypadKey">
+        <item name="android:layout_width">@dimen/ios_keypad_button_size</item>
+        <item name="android:layout_height">@dimen/ios_keypad_button_size</item>
+        <item name="android:background">@drawable/ios_keypad_button_background</item>
+    </style>
+
+    <style name="IosKeypadDigit">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">@dimen/ios_keypad_digit_text_size</item>
+    </style>
+
+    <!-- the asterisk glyph sits high in the font, make it bigger and center it like iOS does -->
+    <style name="IosKeypadAsterisk" parent="IosKeypadDigit">
+        <item name="android:textSize">@dimen/ios_keypad_asterisk_text_size</item>
+        <item name="android:translationY">@dimen/ios_keypad_asterisk_offset</item>
+    </style>
+
+    <style name="IosKeypadLetters">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0.18</item>
+        <item name="android:textSize">@dimen/ios_keypad_letters_text_size</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="IosCallButtonLabel">
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:maxWidth">@dimen/ios_call_label_max_width</item>
+        <item name="android:paddingTop">@dimen/ios_call_label_margin_top</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">@dimen/ios_footnote_text_size</item>
     </style>
 
 </resources>

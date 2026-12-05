@@ -4,4 +4,11 @@
     <color name="color_missed_call">@color/md_red_500_dark</color>
     <color name="color_outgoing_call">@color/md_green_600</color>
     <color name="color_incoming_call">@color/md_blue_600</color>
+
+    <!-- iOS-like look, the rest of the palette comes from the (Material You) app theme -->
+    <color name="ios_pressed_highlight">#40808080</color>
+    <color name="ios_red">#FFFF3B30</color>
+    <color name="ios_green">#FF34C759</color>
+    <color name="ios_call_button_fill">#2EFFFFFF</color>
+    <color name="ios_call_button_fill_pressed">#59FFFFFF</color>
 </resources>

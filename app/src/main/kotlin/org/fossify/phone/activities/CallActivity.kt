@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.media.AudioManager
@@ -16,14 +17,14 @@ import android.telecom.CallAudioState
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
-import androidx.core.content.res.ResourcesCompat
+import android.widget.TextView
 import androidx.core.os.postDelayed
 import androidx.core.view.children
-import androidx.core.view.setPadding
 import androidx.core.view.updatePadding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
@@ -37,11 +38,16 @@ import org.fossify.phone.extensions.*
 import org.fossify.phone.helpers.*
 import org.fossify.phone.models.AudioRoute
 import org.fossify.phone.models.CallContact
+import org.fossify.phone.views.IosMonogramDrawable
 import kotlin.math.max
 import kotlin.math.min
 
 class CallActivity : SimpleActivity() {
     companion object {
+        private const val CALL_AVATAR_TOP_ALPHA = 0.42f
+        private const val CALL_AVATAR_BOTTOM_ALPHA = 0.24f
+        private const val DIALPAD_ANIMATION_DURATION = 200L
+
         fun getStartIntent(context: Context): Intent {
             val openAppIntent = Intent(context, CallActivity::class.java)
             openAppIntent.flags = Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
@@ -81,6 +87,7 @@ class CallActivity : SimpleActivity() {
         )
 
         updateTextColors(binding.callHolder)
+        setupIosColors()
         initButtons()
         audioManager.mode = AudioManager.MODE_IN_CALL
         addLockScreenFlags()
@@ -95,7 +102,53 @@ class CallActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
+        // the call screen is always dark
+        window.setSystemBarsAppearance(Color.BLACK)
         updateState()
+    }
+
+    private val callControls by lazy {
+        binding.run {
+            mapOf(
+                callToggleMicrophone to callToggleMicrophoneLabel,
+                callToggleSpeaker to callToggleSpeakerLabel,
+                callDialpad to callDialpadLabel,
+                callToggleHold to callToggleHoldLabel,
+                callAdd to callAddLabel,
+                callSwap to callSwapLabel,
+                callMerge to callMergeLabel,
+                callManage to callManageLabel
+            )
+        }
+    }
+
+    private fun setupIosColors() = binding.apply {
+        callHolder.background = getIosCallBackground()
+        val secondaryColor = Color.WHITE.adjustAlpha(IOS_CALL_SECONDARY_TEXT_ALPHA)
+        arrayOf(callerNameLabel, onHoldCallerName, callDeclineLabel, callAcceptLabel, dialpadInput).forEach {
+            it.setTextColor(Color.WHITE)
+        }
+
+        arrayOf(callerNumber, callStatusLabel, onHoldLabel).forEach {
+            it.setTextColor(secondaryColor)
+        }
+
+        dialpadInclude.root.allTextViews().forEach { it.setTextColor(Color.WHITE) }
+        onHoldStatusHolder.background = iosRoundedDrawable(getColor(R.color.ios_call_button_fill))
+        imageView.applyColorFilter(secondaryColor)
+    }
+
+    private fun View.allTextViews(): List<TextView> = when (this) {
+        is TextView -> listOf(this)
+        is ViewGroup -> children.flatMap { it.allTextViews() }.toList()
+        else -> emptyList()
+    }
+
+    /** iOS shows the typed digits instead of the caller while the keypad is open. */
+    private fun setCallerInfoVisible(visible: Boolean) = binding.apply {
+        arrayOf(callerAvatar, callerNameLabel, callerNumber, callStatusLabel, holdStatusLabel, callSimImage, callSimId).forEach {
+            it.animate().alpha(if (visible) 1f else 0f).setDuration(DIALPAD_ANIMATION_DURATION).start()
+        }
     }
 
     override fun onDestroy() {
@@ -213,8 +266,7 @@ class CallActivity : SimpleActivity() {
                 dialpadAsteriskHolder,
                 dialpadHashtagHolder
             ).forEach {
-                it.background = ResourcesCompat.getDrawable(resources, R.drawable.pill_background, theme)
-                it.background?.alpha = LOWER_ALPHA_INT
+                it.background = iosOvalStateDrawable(getColor(R.color.ios_call_button_fill), getColor(R.color.ios_call_button_fill_pressed))
             }
 
             dialpad0Holder.setOnLongClickListener { dialpadPressed('+'); true }
@@ -224,32 +276,15 @@ class CallActivity : SimpleActivity() {
             dialpadClearChar.setOnLongClickListener { clearInput() }
         }
 
-        dialpadWrapper.setBackgroundColor(
-            if (isSystemInDarkMode()) {
-                getProperBackgroundColor().lightenColor(2)
-            } else {
-                getProperBackgroundColor()
-            }
-        )
-
         arrayOf(dialpadClose, callSimImage, dialpadClearChar).forEach {
-            it.applyColorFilter(getProperTextColor())
+            it.applyColorFilter(Color.WHITE.adjustAlpha(IOS_CALL_SECONDARY_TEXT_ALPHA))
         }
 
-        val bgColor = getProperBackgroundColor()
-        val inactiveColor = getInactiveButtonColor()
-        arrayOf(
-            callToggleMicrophone, callToggleSpeaker, callDialpad,
-            callToggleHold, callAdd, callSwap, callMerge, callManage
-        ).forEach {
-            it.applyColorFilter(bgColor.getContrastColor())
-            it.background.applyColorFilter(inactiveColor)
+        callControls.keys.forEach {
+            toggleButtonColor(it, enabled = false)
         }
 
-        arrayOf(
-            callToggleMicrophone, callToggleSpeaker, callDialpad,
-            callToggleHold, callAdd, callSwap, callMerge, callManage
-        ).forEach { imageView ->
+        callControls.keys.forEach { imageView ->
             imageView.setOnLongClickListener {
                 if (!imageView.contentDescription.isNullOrEmpty()) {
                     toast(imageView.contentDescription.toString())
@@ -325,8 +360,8 @@ class CallActivity : SimpleActivity() {
             startArrowAnimation(callRightArrow, initialRightArrowX, initialRightArrowScaleX, initialRightArrowScaleY, rightArrowTranslation)
         }
 
-        callDraggable.drawable.mutate().setTint(getProperTextColor())
-        callDraggableBackground.drawable.mutate().setTint(getProperTextColor())
+        callDraggable.drawable.mutate().setTint(Color.WHITE)
+        callDraggableBackground.drawable.mutate().setTint(Color.WHITE)
 
         var lock = false
         callDraggable.setOnTouchListener { _, event ->
@@ -346,7 +381,7 @@ class CallActivity : SimpleActivity() {
                         callDraggableBackground.animate().alpha(0.2f)
                     }
                     callDraggable.setImageDrawable(getDrawable(R.drawable.ic_phone_down_vector))
-                    callDraggable.drawable.mutate().setTint(getProperTextColor())
+                    callDraggable.drawable.mutate().setTint(Color.WHITE)
                     callLeftArrow.animate().alpha(1f)
                     callRightArrow.animate().alpha(1f)
                     stopAnimation = false
@@ -480,13 +515,12 @@ class CallActivity : SimpleActivity() {
                 } else {
                     getString(if (isSpeakerOn) R.string.turn_speaker_off else R.string.turn_speaker_on)
                 }
-                // show speaker icon when a headset is connected, a headset icon maybe confusing to some
-                if (route == AudioRoute.WIRED_HEADSET) {
-                    setImageResource(R.drawable.ic_volume_down_vector)
-                } else {
-                    setImageResource(route.iconRes)
-                }
+                // like iOS, show the speaker unless the audio goes to a bluetooth device
+                setImageResource(if (route == AudioRoute.BLUETOOTH) route.iconRes else R.drawable.ic_ios_speaker_fill)
             }
+            binding.callToggleSpeakerLabel.setText(
+                if (supportedAudioRoutes.contains(AudioRoute.BLUETOOTH)) org.fossify.commons.R.string.audio else R.string.audio_route_speaker
+            )
             toggleButtonColor(binding.callToggleSpeaker, enabled = route != AudioRoute.EARPIECE && route != AudioRoute.WIRED_HEADSET)
             createOrUpdateAudioRouteChooser(supportedAudioRoutes, create = false)
 
@@ -516,11 +550,12 @@ class CallActivity : SimpleActivity() {
 
     private fun findVisibleViewsUnderDialpad(): Sequence<Pair<View, Float>> {
         return binding.ongoingCallHolder.children
-            .filter { it is ImageView && it.isVisible() }
+            .filter { (it is ImageView || it is TextView) && it.isVisible() }
             .map { view -> Pair(view, view.alpha) }
     }
 
     private fun showDialpad() {
+        setCallerInfoVisible(false)
         binding.dialpadWrapper.apply {
             updatePadding(
                 bottom = binding.root.bottom - binding.callEnd.top + resources.getDimensionPixelSize(R.dimen.activity_margin)
@@ -548,6 +583,7 @@ class CallActivity : SimpleActivity() {
     }
 
     private fun hideDialpad() {
+        setCallerInfoVisible(true)
         binding.dialpadWrapper.animate()
             .withEndAction { binding.dialpadWrapper.beGone() }
             .setInterpolator(AccelerateDecelerateInterpolator())
@@ -591,12 +627,14 @@ class CallActivity : SimpleActivity() {
 
             callerAvatar.apply {
                 if (avatarUri.isNullOrEmpty()) {
-                    val bgColor = getProperPrimaryColor()
-                    setBackgroundResource(R.drawable.circle_background)
-                    setImageResource(R.drawable.ic_person_vector)
-                    setPadding(resources.getDimensionPixelSize(R.dimen.activity_margin))
-                    applyColorFilter(bgColor.getContrastColor())
-                    background.applyColorFilter(bgColor)
+                    // a monogram, like iOS shows for contacts without a photo
+                    setImageDrawable(
+                        IosMonogramDrawable(
+                            initials = getIosInitials(name),
+                            topColor = Color.WHITE.adjustAlpha(CALL_AVATAR_TOP_ALPHA),
+                            bottomColor = Color.WHITE.adjustAlpha(CALL_AVATAR_BOTTOM_ALPHA)
+                        )
+                    )
                 } else {
                     if (!isFinishing && !isDestroyed) {
                         Glide.with(this)
@@ -671,7 +709,9 @@ class CallActivity : SimpleActivity() {
                 callStatusLabel.text = getString(statusTextId)
             }
 
-            callManage.beVisibleIf(!isCallEnded && call.hasCapability(Call.Details.CAPABILITY_MANAGE_CONFERENCE))
+            val canManageConference = !isCallEnded && call.hasCapability(Call.Details.CAPABILITY_MANAGE_CONFERENCE)
+            callManage.beVisibleIf(canManageConference)
+            callManageLabel.beVisibleIf(canManageConference)
             setActionButtonEnabled(callSwap, enabled = !isCallEnded && state == Call.STATE_ACTIVE)
             setActionButtonEnabled(callMerge, enabled = !isCallEnded && state == Call.STATE_ACTIVE)
         }
@@ -878,24 +918,23 @@ class CallActivity : SimpleActivity() {
     }
 
     private fun setActionButtonEnabled(button: ImageView, enabled: Boolean) {
+        val alpha = if (enabled) 1.0f else LOWER_ALPHA
         button.apply {
             isEnabled = enabled
-            alpha = if (enabled) 1.0f else LOWER_ALPHA
+            this.alpha = alpha
         }
+
+        callControls[button]?.alpha = alpha
     }
 
-    private fun getActiveButtonColor() = getProperPrimaryColor()
-
-    private fun getInactiveButtonColor() = getProperTextColor().adjustAlpha(0.10f)
-
+    /** Like on iOS, a control that is turned on becomes solid white with a dark glyph. */
     private fun toggleButtonColor(view: ImageView, enabled: Boolean) {
         if (enabled) {
-            val color = getActiveButtonColor()
-            view.background.applyColorFilter(color)
-            view.applyColorFilter(color.getContrastColor())
+            view.background = iosPressableDrawable(Color.WHITE, oval = true)
+            view.applyColorFilter(Color.BLACK)
         } else {
-            view.background.applyColorFilter(getInactiveButtonColor())
-            view.applyColorFilter(getProperBackgroundColor().getContrastColor())
+            view.background = iosOvalStateDrawable(getColor(R.color.ios_call_button_fill), getColor(R.color.ios_call_button_fill_pressed))
+            view.applyColorFilter(Color.WHITE)
         }
     }
 

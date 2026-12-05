@@ -3,6 +3,7 @@ package org.fossify.phone.activities
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.database.Cursor
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -14,19 +15,20 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.net.toUri
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.grantland.widget.AutofitHelper
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.checkAppSideloading
 import org.fossify.commons.extensions.getColorStateList
-import org.fossify.commons.extensions.getColoredDrawableWithColor
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getMyContactsCursor
+import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.isDefaultDialer
@@ -38,14 +40,14 @@ import org.fossify.commons.extensions.value
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.ContactsHelper
 import org.fossify.commons.helpers.KeypadHelper
-import org.fossify.commons.helpers.LOWER_ALPHA_INT
 import org.fossify.commons.helpers.MyContactsContentProvider
-import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.REQUEST_CODE_SET_DEFAULT_DIALER
 import org.fossify.commons.helpers.isOreoPlus
+import org.fossify.commons.helpers.isUpsideDownCakePlus
 import org.fossify.commons.models.contacts.Contact
 import org.fossify.phone.R
 import org.fossify.phone.adapters.ContactsAdapter
+import org.fossify.phone.adapters.IosContactRowStyle
 import org.fossify.phone.databinding.ActivityDialpadBinding
 import org.fossify.phone.extensions.addCharacter
 import org.fossify.phone.extensions.areMultipleSIMsAvailable
@@ -58,9 +60,20 @@ import org.fossify.phone.extensions.startAddContactIntent
 import org.fossify.phone.extensions.startCallWithConfirmationCheck
 import org.fossify.phone.extensions.startContactDetailsIntent
 import org.fossify.phone.helpers.DIALPAD_TONE_LENGTH_MS
+import org.fossify.phone.helpers.OPEN_TAB
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.helpers.ToneGeneratorHelper
+import org.fossify.phone.helpers.getIosGreen
+import org.fossify.phone.helpers.getIosKeypadKeyColor
+import org.fossify.phone.helpers.getIosSecondaryTextColor
+import org.fossify.phone.helpers.getIosSeparatorColor
+import org.fossify.phone.helpers.getIosTabBarItems
+import org.fossify.phone.helpers.getVisibleTabs
+import org.fossify.phone.helpers.iosPressableDrawable
+import org.fossify.phone.helpers.skipTabTransition
+import org.fossify.phone.helpers.updateIosTabBarColors
 import org.fossify.phone.models.SpeedDial
+import org.fossify.phone.views.IosListDecoration
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -74,6 +87,10 @@ class DialpadActivity : SimpleActivity() {
     private val longPressTimeout = ViewConfiguration.getLongPressTimeout().toLong()
     private val longPressHandler = Handler(Looper.getMainLooper())
     private val pressedKeys = mutableSetOf<Char>()
+
+    private val listDecoration by lazy {
+        IosListDecoration(this, resources.getDimensionPixelSize(R.dimen.ios_contact_detailed_text_start))
+    }
 
     private var hasRussianLocale = false
     private val russianCharsMap by lazy {
@@ -97,9 +114,14 @@ class DialpadActivity : SimpleActivity() {
 
         binding.apply {
             setupEdgeToEdge(
-                padBottomImeAndSystem = listOf(dialpadList, dialpadHolder)
+                padTopSystem = listOf(dialpadHolder),
+                padBottomImeAndSystem = listOf(dialpadTabBar)
             )
-            setupMaterialScrollListener(binding.dialpadList, binding.dialpadAppbar)
+        }
+
+        if (isUpsideDownCakePlus()) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
         }
 
         if (checkAppSideloading()) {
@@ -136,13 +158,11 @@ class DialpadActivity : SimpleActivity() {
                 dialpadAsteriskHolder,
                 dialpadHashtagHolder
             ).forEach {
-                it.background =
-                    ResourcesCompat.getDrawable(resources, R.drawable.pill_background, theme)
-                it.background?.alpha = LOWER_ALPHA_INT
+                it.background = iosPressableDrawable(getIosKeypadKeyColor(), oval = true)
             }
         }
 
-        setupOptionsMenu()
+        setupTabBar()
         speedDialValues = config.getSpeedDialValues()
         privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
 
@@ -159,7 +179,7 @@ class DialpadActivity : SimpleActivity() {
                 dialpad8Letters.append("\nШЩЪЫ")
                 dialpad9Letters.append("\nЬЭЮЯ")
 
-                val fontSize = resources.getDimension(R.dimen.small_text_size)
+                val fontSize = resources.getDimension(R.dimen.ios_keypad_letters_small_text_size)
                 arrayOf(
                     dialpad2Letters,
                     dialpad3Letters,
@@ -190,6 +210,7 @@ class DialpadActivity : SimpleActivity() {
         }
 
         binding.apply {
+            dialpadAddNumber.setOnClickListener { addNumberToContact() }
             dialpadClearChar.setOnClickListener { clearChar(it) }
             dialpadClearChar.setOnLongClickListener { clearInput(); true }
             dialpadCallButton.setOnClickListener { initCall(dialpadInput.value) }
@@ -197,6 +218,9 @@ class DialpadActivity : SimpleActivity() {
             dialpadInput.onTextChangeListener { dialpadValueChanged(it) }
             dialpadInput.requestFocus()
             dialpadInput.disableKeyboard()
+            AutofitHelper.create(dialpadInput)
+                .setMinTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.ios_dial_number_min_text_size))
+            dialpadList.addItemDecoration(listDecoration)
         }
 
         ContactsHelper(this).getContacts(showOnlyContactsWithNumbers = true) { allContacts ->
@@ -205,12 +229,8 @@ class DialpadActivity : SimpleActivity() {
 
         val properPrimaryColor = getProperPrimaryColor()
         binding.apply {
-            val callIcon = resources.getColoredDrawableWithColor(
-                drawableId = R.drawable.ic_phone_vector,
-                color = properPrimaryColor.getContrastColor()
-            )
-            dialpadCallButton.setImageDrawable(callIcon)
-            dialpadCallButton.background.applyColorFilter(properPrimaryColor)
+            dialpadCallButton.background = iosPressableDrawable(getIosGreen(), oval = true)
+            dialpadCallButton.applyColorFilter(Color.WHITE)
 
             letterFastscroller.textColor = getProperTextColor().getColorStateList()
             letterFastscroller.pressedTextColor = properPrimaryColor
@@ -223,18 +243,41 @@ class DialpadActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         updateTextColors(binding.dialpadHolder)
-        binding.dialpadClearChar.applyColorFilter(getProperTextColor())
-        setupTopAppBar(binding.dialpadAppbar, NavigationIcon.Arrow)
+        binding.apply {
+            dialpadHolder.setBackgroundColor(getProperBackgroundColor())
+            dialpadClearChar.applyColorFilter(getIosSecondaryTextColor())
+            dialpadAddNumber.setTextColor(getProperPrimaryColor())
+            listDecoration.separatorColor = getIosSeparatorColor()
+            dialpadList.invalidateItemDecorations()
+            updateIosTabBarColors(dialpadTabBar)
+        }
     }
 
-    private fun setupOptionsMenu() {
-        binding.dialpadToolbar.setOnMenuItemClickListener { menuItem ->
-            when (menuItem.itemId) {
-                R.id.add_number_to_contact -> addNumberToContact()
-                else -> return@setOnMenuItemClickListener false
+    override fun finish() {
+        super.finish()
+        skipTabTransition()
+    }
+
+    /** The Keypad is a tab on iOS, the other tabs live in the main screen. */
+    private fun setupTabBar() {
+        val visibleTabs = getVisibleTabs()
+        binding.dialpadTabBar.apply {
+            setItems(getIosTabBarItems(keypadIsSelectable = true))
+            select(visibleTabs.size, notify = false)
+            onTabSelected = { position ->
+                visibleTabs.getOrNull(position)?.let { openMainScreenTab(it) }
             }
-            return@setOnMenuItemClickListener true
         }
+    }
+
+    private fun openMainScreenTab(tab: Int) {
+        Intent(this, MainActivity::class.java).apply {
+            putExtra(OPEN_TAB, tab)
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            startActivity(this)
+        }
+
+        finish()
     }
 
     private fun checkDialIntent(): Boolean {
@@ -311,8 +354,14 @@ class DialpadActivity : SimpleActivity() {
         }
 
         (binding.dialpadList.adapter as? ContactsAdapter)?.finishActMode()
+        binding.dialpadClearChar.isInvisible = text.isEmpty()
+        binding.dialpadAddNumber.isInvisible = text.isEmpty()
+        // an empty number shows no cursor, like on iOS
+        binding.dialpadInput.isCursorVisible = text.isNotEmpty()
 
-        val filtered = allContacts.filter { contact ->
+        // like on iOS, contacts are suggested only while typing
+        val contactsToSearch = if (text.isEmpty()) emptyList() else allContacts
+        val filtered = contactsToSearch.filter { contact ->
             var convertedName = KeypadHelper.convertKeypadLettersToDigits(
                 contact.name.normalizeString()
             ).filterNot { it.isWhitespace() }
@@ -338,6 +387,7 @@ class DialpadActivity : SimpleActivity() {
             contacts = filtered,
             recyclerView = binding.dialpadList,
             highlightText = text,
+            rowStyle = IosContactRowStyle.DETAILED,
             itemClick = {
                 startCallWithConfirmationCheck(it as Contact)
                 clearInputWithDelay()
@@ -348,7 +398,6 @@ class DialpadActivity : SimpleActivity() {
             binding.dialpadList.adapter = this
         }
 
-        binding.dialpadPlaceholder.beVisibleIf(filtered.isEmpty())
         binding.dialpadList.beVisibleIf(filtered.isNotEmpty())
     }
 

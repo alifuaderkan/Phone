@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.graphics.drawable.Drawable
 import android.provider.CallLog.Calls
 import android.text.SpannableString
+import android.text.format.DateFormat
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -22,9 +23,9 @@ import com.google.i18n.phonenumbers.geocoding.PhoneNumberOfflineGeocoder
 import org.fossify.commons.adapters.MyRecyclerViewListAdapter
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.addBlockedNumber
-import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.adjustForContrast
 import org.fossify.commons.extensions.applyColorFilter
+import org.fossify.commons.extensions.beInvisibleIf
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.copyToClipboard
 import org.fossify.commons.extensions.formatDateOrTime
@@ -34,13 +35,11 @@ import org.fossify.commons.extensions.formatTime
 import org.fossify.commons.extensions.getColoredDrawableWithColor
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getPopupMenuTheme
-import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.getTextSize
 import org.fossify.commons.extensions.highlightTextPart
 import org.fossify.commons.extensions.launchSendSMSIntent
 import org.fossify.commons.extensions.setupViewBackground
 import org.fossify.commons.helpers.PERMISSION_WRITE_CALL_LOG
-import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isNougatPlus
 import org.fossify.commons.models.contacts.Contact
@@ -59,10 +58,13 @@ import org.fossify.phone.extensions.startAddContactIntent
 import org.fossify.phone.extensions.startCallWithConfirmationCheck
 import org.fossify.phone.extensions.startContactDetailsIntent
 import org.fossify.phone.helpers.RecentsHelper
+import org.fossify.phone.helpers.getIosRed
+import org.fossify.phone.helpers.getIosSecondaryTextColor
 import org.fossify.phone.interfaces.RefreshItemsListener
 import org.fossify.phone.models.CallLogItem
 import org.fossify.phone.models.RecentCall
 import org.joda.time.DateTime
+import java.util.Date
 import java.util.Locale
 
 class RecentCallsAdapter(
@@ -76,14 +78,11 @@ class RecentCallsAdapter(
 ) : MyRecyclerViewListAdapter<CallLogItem>(activity, recyclerView, RecentCallsDiffCallback(), itemClick) {
 
     private lateinit var outgoingCallIcon: Drawable
-    private lateinit var incomingCallIcon: Drawable
-    private lateinit var incomingMissedCallIcon: Drawable
     var fontSize: Float = activity.getTextSize()
     private val areMultipleSIMsAvailable = activity.areMultipleSIMsAvailable()
-    private var missedCallColor = resources.getColor(R.color.color_missed_call)
-    private var secondaryTextColor = textColor.adjustAlpha(0.6f)
+    private var missedCallColor = activity.getIosRed()
+    private var secondaryTextColor = activity.getIosSecondaryTextColor()
     private var textToHighlight = ""
-    private var durationPadding = resources.getDimension(R.dimen.normal_margin).toInt()
     private var phoneNumberUtilInstance: PhoneNumberUtil = PhoneNumberUtil.getInstance()
     private var phoneNumberOfflineGeocoderInstance: PhoneNumberOfflineGeocoder = PhoneNumberOfflineGeocoder.getInstance()
     private val cachedSimColors = HashMap<Pair<Int,Int>, Int>()
@@ -202,15 +201,9 @@ class RecentCallsAdapter(
     }
 
     fun initDrawables() {
-        val theme = activity.theme
-        missedCallColor = resources.getColor(R.color.color_missed_call, theme)
-        secondaryTextColor = textColor.adjustAlpha(0.6f)
-
-        val outgoingCallColor = resources.getColor(R.color.color_outgoing_call, theme)
-        val incomingCallColor = resources.getColor(R.color.color_incoming_call, theme)
-        outgoingCallIcon = resources.getColoredDrawableWithColor(R.drawable.ic_call_made_vector, outgoingCallColor)
-        incomingCallIcon = resources.getColoredDrawableWithColor(R.drawable.ic_call_received_vector, incomingCallColor)
-        incomingMissedCallIcon = resources.getColoredDrawableWithColor(R.drawable.ic_call_missed_vector, missedCallColor)
+        missedCallColor = activity.getIosRed()
+        secondaryTextColor = activity.getIosSecondaryTextColor()
+        outgoingCallIcon = resources.getColoredDrawableWithColor(R.drawable.ic_ios_outgoing_call, secondaryTextColor)
     }
 
     private fun callContact(useSimOne: Boolean) {
@@ -461,6 +454,7 @@ class RecentCallsAdapter(
                 root.setupViewBackground(activity)
 
                 val currentFontSize = fontSize
+                val isCallLog = refreshItemsListener != null
                 itemRecentsHolder.isSelected = selectedKeys.contains(call.id)
                 val matchingContact = findContactByCall(call)
                 val name = matchingContact?.getNameToDisplay() ?: call.name
@@ -472,7 +466,7 @@ class RecentCallsAdapter(
                 }
                 val shouldShowDuration = call.type != Calls.MISSED_TYPE && call.type != Calls.REJECTED_TYPE && call.duration > 0
 
-                if (refreshItemsListener == null) {
+                if (!isCallLog) {
                     // show specific number at "Show call details" dialog too
                     val typePart = call.specificType
                         .takeIf { it.isNotBlank() }?.let { " - $it" }.orEmpty()
@@ -484,8 +478,6 @@ class RecentCallsAdapter(
                         .orEmpty()
 
                     nameToShow = SpannableString("$name$typePart$numPart")
-                } else if (call.specificType.isNotBlank()) {
-                    nameToShow = SpannableString("$name - ${call.specificType}")
                 }
 
                 if (call.groupedCalls != null) {
@@ -496,115 +488,94 @@ class RecentCallsAdapter(
                     nameToShow = SpannableString(nameToShow.toString().highlightTextPart(textToHighlight, properPrimaryColor))
                 }
 
+                // like on iOS, missed calls are told apart by a red name
                 itemRecentsName.apply {
                     text = nameToShow
-                    setTextColor(textColor)
+                    setTextColor(if (call.type == Calls.MISSED_TYPE) missedCallColor else textColor)
                     setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize)
-                    isSelected = true
                 }
 
                 itemRecentsDateTime.apply {
-                    text = if (refreshItemsListener == null) {
+                    text = if (isCallLog) {
+                        getIosDateText(call.startTS)
+                    } else {
                         call.startTS.formatDateOrTime(context, hideTimeOnOtherDays = false, showCurrentYear = false, hideTodaysDate = false)
-                    } else {
-                        call.startTS.formatTime(activity)
                     }
 
-                    setTextColor(if (call.type == Calls.MISSED_TYPE) missedCallColor else secondaryTextColor)
-                    setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize * 0.8f)
+                    setTextColor(secondaryTextColor)
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize * SECONDARY_TEXT_SCALE)
                 }
 
-                itemRecentsDateTimeDurationSeparator.apply {
-                    text = "•"
-                    setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize * 0.8f)
-                    setTextColor(textColor)
-                    beVisibleIf(shouldShowDuration)
+                // the gray line below the name: the number label or location in the call log, the duration in call details
+                val subtitle = if (isCallLog) {
+                    call.specificType.ifBlank { getLocationText(call, matchingContact).orEmpty() }
+                } else if (shouldShowDuration) {
+                    activity.formatSecondsToShortTimeString(call.duration)
+                } else {
+                    ""
                 }
 
-                itemRecentsDuration.apply {
-                    text = context.formatSecondsToShortTimeString(call.duration)
-                    setTextColor(textColor)
-                    beVisibleIf(shouldShowDuration)
-                    setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize * 0.8f)
-                    if (!showOverflowMenu) {
-                        itemRecentsDuration.setPadding(0, 0, durationPadding, 0)
-                    }
-                }
-
+                val showSim = areMultipleSIMsAvailable && call.simID != -1
                 itemRecentsLocation.apply {
-                    val locale = Locale.getDefault()
-                    val defaultCountryCode = locale.country
-                    val phoneNumber = try {
-                        phoneNumberUtilInstance
-                            .parse(call.phoneNumber, defaultCountryCode)
-                    } catch (_: NumberParseException) {
-                        null
-                    }
-
-                    val location = if (phoneNumber != null) {
-                        phoneNumberOfflineGeocoderInstance
-                            .getDescriptionForNumber(phoneNumber, locale, defaultCountryCode)
-                    } else {
-                        null
-                    }
-
-                    text = location
-                    setTextColor(textColor)
-                    setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize * 0.8f)
-                    beVisibleIf(
-                        phoneNumber != null
-                                && phoneNumber.countryCodeSource != Phonenumber.PhoneNumber.CountryCodeSource.FROM_DEFAULT_COUNTRY
-                                && (location != locale.displayCountry || matchingContact == null)
-                    )
+                    text = subtitle
+                    setTextColor(secondaryTextColor)
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize * SECONDARY_TEXT_SCALE)
+                    beVisibleIf(subtitle.isNotEmpty() || showSim)
                 }
 
-                itemRecentsSimImage.beVisibleIf(areMultipleSIMsAvailable && call.simID != -1)
-                itemRecentsSimId.beVisibleIf(areMultipleSIMsAvailable && call.simID != -1)
-                if (areMultipleSIMsAvailable && call.simID != -1) {
+                itemRecentsSimImage.beVisibleIf(showSim)
+                itemRecentsSimId.beVisibleIf(showSim)
+                if (showSim) {
                     val simColor = getAdjustedSimColor(call.simColor)
                     itemRecentsSimImage.applyColorFilter(simColor)
                     itemRecentsSimId.setTextColor(simColor.getContrastColor())
                     itemRecentsSimId.text = call.simID.toString()
                 }
 
-                SimpleContactsHelper(root.context).loadContactImage(call.photoUri, itemRecentsImage, call.name)
+                // iOS only marks outgoing calls, with a small glyph in front of the name
+                itemRecentsType.apply {
+                    beInvisibleIf(call.type != Calls.OUTGOING_TYPE)
+                    setImageDrawable(outgoingCallIcon)
+                }
 
-                itemRecentsImage.apply {
-                    if (profileIconClick != null) {
-                        setBackgroundResource(R.drawable.selector_clickable_circle)
-
-                        setOnClickListener {
-                            if (!actModeCallback.isSelectable) {
-                                profileIconClick.invoke(call)
-                            } else {
-                                viewClicked(call)
-                            }
-                        }
-                        setOnLongClickListener {
-                            viewLongClicked()
-                            true
-                        }
+                overflowMenuIcon.apply {
+                    beVisibleIf(showOverflowMenu)
+                    applyColorFilter(properPrimaryColor)
+                    setOnClickListener {
+                        showPopupMenu(overflowMenuAnchor, call)
                     }
                 }
-
-                val drawable = when (call.type) {
-                    Calls.OUTGOING_TYPE -> outgoingCallIcon
-                    Calls.MISSED_TYPE -> incomingMissedCallIcon
-                    else -> incomingCallIcon
-                }
-
-                itemRecentsType.setImageDrawable(drawable)
-
-                overflowMenuIcon.beVisibleIf(showOverflowMenu)
-                overflowMenuIcon.drawable.apply {
-                    mutate()
-                    setTint(activity.getProperTextColor())
-                }
-
-                overflowMenuIcon.setOnClickListener {
-                    showPopupMenu(overflowMenuAnchor, call)
-                }
             }
+        }
+    }
+
+    private fun getLocationText(call: RecentCall, matchingContact: Contact?): String? {
+        val locale = Locale.getDefault()
+        val defaultCountryCode = locale.country
+        val phoneNumber = try {
+            phoneNumberUtilInstance.parse(call.phoneNumber, defaultCountryCode)
+        } catch (_: NumberParseException) {
+            return null
+        }
+
+        val location = phoneNumberOfflineGeocoderInstance.getDescriptionForNumber(phoneNumber, locale, defaultCountryCode)
+        val isForeignOrUnknown = phoneNumber.countryCodeSource != Phonenumber.PhoneNumber.CountryCodeSource.FROM_DEFAULT_COUNTRY &&
+            (location != locale.displayCountry || matchingContact == null)
+        return location.takeIf { isForeignOrUnknown && it.isNotEmpty() }
+    }
+
+    /** The time for today's calls, then "Yesterday", the weekday for this week and a short date for older ones, like iOS. */
+    private fun getIosDateText(timestamp: Long): String {
+        val now = DateTime.now()
+        val dayCode = timestamp.getDayCode()
+        return when {
+            dayCode == now.millis.getDayCode() -> timestamp.formatTime(activity)
+            dayCode == now.minusDays(1).millis.getDayCode() -> activity.getString(R.string.yesterday)
+            timestamp >= now.minusDays(DAYS_SHOWN_AS_WEEKDAY).withTimeAtStartOfDay().millis -> {
+                DateTime(timestamp).dayOfWeek().getAsText(Locale.getDefault())
+            }
+
+            else -> DateFormat.getDateFormat(activity).format(Date(timestamp))
         }
     }
 
@@ -637,6 +608,8 @@ class RecentCallsAdapter(
     companion object {
         private const val VIEW_TYPE_DATE = 0
         private const val VIEW_TYPE_CALL = 1
+        private const val SECONDARY_TEXT_SCALE = 0.875f
+        private const val DAYS_SHOWN_AS_WEEKDAY = 6
     }
 }
 

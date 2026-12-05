@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    iOS-style replacement of the commons search menu:
+    a navigation bar that stays pinned (small centered title + bar buttons),
+    a large title below it that scrolls away, and a rounded search field
+    with a Cancel button. All ids used by org.fossify.commons.views.MySearchMenu
+    are kept. The large title and the small title are driven by IosNavigationBar.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <com.google.android.material.appbar.CollapsingToolbarLayout
+        android:id="@+id/ios_collapsing_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
+        app:titleEnabled="false"
+        app:toolbarId="@+id/top_toolbar">
+
+        <TextView
+            android:id="@+id/ios_large_title"
+            style="@style/IosLargeTitle"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ios_large_title_row_height"
+            android:layout_marginTop="@dimen/ios_nav_bar_height"
+            android:gravity="start|center_vertical"
+            android:paddingStart="@dimen/ios_list_horizontal_margin"
+            android:paddingEnd="@dimen/ios_list_horizontal_margin"
+            android:visibility="gone"
+            tools:text="@string/contacts_tab"
+            tools:visibility="visible" />
+
+        <FrameLayout
+            android:id="@+id/ios_nav_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ios_nav_bar_height"
+            app:layout_collapseMode="pin">
+
+            <TextView
+                android:id="@+id/ios_nav_title"
+                style="@style/IosNavTitle"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/ios_nav_title_side_margin"
+                android:layout_marginEnd="@dimen/ios_nav_title_side_margin"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                tools:text="@string/contacts_tab" />
+
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/top_toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:minHeight="@dimen/ios_nav_bar_height"
+                app:contentInsetEnd="0dp"
+                app:contentInsetStart="0dp"
+                app:contentInsetStartWithNavigation="0dp"
+                app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
+
+        </FrameLayout>
+    </com.google.android.material.appbar.CollapsingToolbarLayout>
+
+    <FrameLayout
+        android:id="@+id/search_bar_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/activity_margin"
+        android:paddingTop="@dimen/tiny_margin"
+        android:paddingEnd="@dimen/activity_margin"
+        android:paddingBottom="@dimen/medium_margin">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <RelativeLayout
+                android:id="@+id/toolbar_container"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/ios_search_field_height"
+                android:layout_weight="1"
+                android:background="@drawable/ios_search_field_background"
+                android:focusableInTouchMode="true">
+
+                <ImageView
+                    android:id="@+id/top_toolbar_search_icon"
+                    android:layout_width="@dimen/ios_search_icon_width"
+                    android:layout_height="match_parent"
+                    android:layout_alignParentStart="true"
+                    android:contentDescription="@string/search"
+                    android:paddingStart="@dimen/medium_margin"
+                    android:paddingTop="@dimen/medium_margin"
+                    android:paddingEnd="@dimen/tiny_margin"
+                    android:paddingBottom="@dimen/medium_margin"
+                    android:src="@drawable/ic_ios_search" />
+
+                <EditText
+                    android:id="@+id/top_toolbar_search"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_toStartOf="@+id/ios_search_clear"
+                    android:layout_toEndOf="@+id/top_toolbar_search_icon"
+                    android:background="@null"
+                    android:ellipsize="end"
+                    android:gravity="start|center_vertical"
+                    android:hint="@string/search"
+                    android:imeOptions="actionSearch|flagNoExtractUi"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:lines="1"
+                    android:maxLines="1"
+                    android:paddingStart="@dimen/small_margin"
+                    android:paddingEnd="0dp"
+                    android:singleLine="true"
+                    android:textSize="@dimen/ios_body_text_size" />
+
+                <ImageView
+                    android:id="@+id/ios_search_clear"
+                    android:layout_width="@dimen/ios_search_field_height"
+                    android:layout_height="match_parent"
+                    android:layout_alignParentEnd="true"
+                    android:contentDescription="@string/delete"
+                    android:padding="@dimen/ios_search_clear_padding"
+                    android:src="@drawable/ic_ios_clear_circle"
+                    android:visibility="gone" />
+
+            </RelativeLayout>
+
+            <TextView
+                android:id="@+id/ios_search_cancel"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/ios_search_field_height"
+                android:background="@null"
+                android:gravity="center_vertical"
+                android:paddingStart="@dimen/normal_margin"
+                android:paddingEnd="@dimen/tiny_margin"
+                android:text="@string/cancel"
+                android:textSize="@dimen/ios_body_text_size"
+                android:visibility="gone" />
+
+        </LinearLayout>
+    </FrameLayout>
+
+    <View
+        android:id="@+id/ios_bar_hairline"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ios_hairline"
+        android:alpha="0"
+        android:importantForAccessibility="no" />
+</merge>

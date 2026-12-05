@@ -25,23 +25,36 @@ import org.fossify.commons.views.MyLinearLayoutManager
 import org.fossify.phone.R
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.adapters.ContactsAdapter
+import org.fossify.phone.adapters.IosContactRowStyle
 import org.fossify.phone.databinding.FragmentFavoritesBinding
 import org.fossify.phone.databinding.FragmentLettersLayoutBinding
 import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.handleGenericContactClick
 import org.fossify.phone.extensions.setupWithContacts
 import org.fossify.phone.extensions.startContactDetailsIntent
+import org.fossify.phone.helpers.getIosSeparatorColor
 import org.fossify.phone.interfaces.RefreshItemsListener
+import org.fossify.phone.views.IosListDecoration
 
 class FavoritesFragment(context: Context, attributeSet: AttributeSet) : MyViewPagerFragment<MyViewPagerFragment.LettersInnerBinding>(context, attributeSet),
     RefreshItemsListener {
     private lateinit var binding: FragmentLettersLayoutBinding
     private var allContacts = ArrayList<Contact>()
 
+    // hairlines start at the name, after the photo, like iOS favorites
+    private val listDecoration by lazy {
+        IosListDecoration(
+            context = context,
+            separatorStartInsetPx = resources.getDimensionPixelSize(R.dimen.ios_contact_detailed_text_start),
+            shouldDrawSeparator = { context.config.viewType != VIEW_TYPE_GRID }
+        )
+    }
+
     override fun onFinishInflate() {
         super.onFinishInflate()
         binding = FragmentLettersLayoutBinding.bind(FragmentFavoritesBinding.bind(this).favoritesFragment)
         innerBinding = LettersInnerBinding(binding)
+        binding.fragmentList.addItemDecoration(listDecoration)
     }
 
     override fun setupFragment() {
@@ -65,6 +78,9 @@ class FavoritesFragment(context: Context, attributeSet: AttributeSet) : MyViewPa
             letterFastscrollerThumb.setupWithFastScroller(letterFastscroller)
             letterFastscrollerThumb.textColor = properPrimaryColor.getContrastColor()
             letterFastscrollerThumb.thumbColor = properPrimaryColor.getColorStateList()
+
+            listDecoration.separatorColor = context.getIosSeparatorColor()
+            fragmentList.invalidateItemDecorations()
         }
     }
 
@@ -126,6 +142,7 @@ class FavoritesFragment(context: Context, attributeSet: AttributeSet) : MyViewPa
                 viewType = viewType,
                 showDeleteButton = false,
                 enableDrag = true,
+                rowStyle = IosContactRowStyle.DETAILED,
                 itemClick = {
                     activity?.handleGenericContactClick(it as Contact)
                 },
@@ -213,11 +230,11 @@ class FavoritesFragment(context: Context, attributeSet: AttributeSet) : MyViewPa
     private fun setViewType(viewType: Int) {
         val spanCount = context.config.contactsGridColumnCount
 
+        // iOS favorites have no section index
+        binding.letterFastscroller.beGone()
         val layoutManager = if (viewType == VIEW_TYPE_GRID) {
-            binding.letterFastscroller.beGone()
             MyGridLayoutManager(context, spanCount)
         } else {
-            binding.letterFastscroller.beVisible()
             MyLinearLayoutManager(context)
         }
         binding.fragmentList.layoutManager = layoutManager

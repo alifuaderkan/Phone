@@ -32,6 +32,7 @@
     <string name="always_use_this_sim">Bu numara için her zaman bu SIM\'i kullan</string>
     <string name="unset_default_sim">Varsayılan SIM ayarını kaldır</string>
     <string name="calls">Aramalar</string>
+    <string name="mute">Sessiz</string>
     <string name="turn_microphone_on">Mikrofonu aç</string>
     <string name="turn_microphone_off">Mikrofonu kapat</string>
     <string name="turn_speaker_on">Hoparlörü aç</string>

@@ -3,7 +3,6 @@ package org.fossify.phone.adapters
 import android.view.View
 import android.view.ViewGroup
 import androidx.viewpager.widget.PagerAdapter
-import org.fossify.commons.helpers.TAB_CALL_HISTORY
 import org.fossify.commons.helpers.TAB_CONTACTS
 import org.fossify.commons.helpers.TAB_FAVORITES
 import org.fossify.phone.R
@@ -36,17 +35,12 @@ class ViewPagerAdapter(val activity: SimpleActivity) : PagerAdapter() {
 
     private fun getFragment(position: Int): Int {
         val showTabs = activity.config.showTabs
-        val fragments = arrayListOf<Int>()
-        if (showTabs and TAB_CONTACTS > 0) {
-            fragments.add(R.layout.fragment_contacts)
-        }
-
-        if (showTabs and TAB_FAVORITES > 0) {
-            fragments.add(R.layout.fragment_favorites)
-        }
-
-        if (showTabs and TAB_CALL_HISTORY > 0) {
-            fragments.add(R.layout.fragment_recents)
+        val fragments = tabsList.filter { it and showTabs != 0 }.map { tab ->
+            when (tab) {
+                TAB_CONTACTS -> R.layout.fragment_contacts
+                TAB_FAVORITES -> R.layout.fragment_favorites
+                else -> R.layout.fragment_recents
+            }
         }
 
         return if (position < fragments.size) fragments[position] else fragments.last()

@@ -3,7 +3,7 @@
     <dimen name="dialpad_button_size">68dp</dimen>
     <dimen name="dialpad_button_size_small">50dp</dimen>
     <dimen name="incoming_call_arrow_size">50dp</dimen>
-    <dimen name="incoming_call_button_size">72dp</dimen>
+    <dimen name="incoming_call_button_size">78dp</dimen>
     <dimen name="call_notification_button_size">40dp</dimen>
     <dimen name="caller_avatar_max_size">172dp</dimen>
     <dimen name="end_call_button_margin">34dp</dimen>
@@ -18,4 +18,74 @@
     <!-- keep these 2 values in dp to avoid scaling -->
     <dimen name="dialpad_text_size">28dp</dimen>
     <dimen name="dialpad_letters_text_size">12dp</dimen>
+
+    <!-- iOS-like metrics -->
+    <dimen name="ios_list_horizontal_margin">20dp</dimen>
+    <dimen name="ios_grouped_horizontal_margin">16dp</dimen>
+    <dimen name="ios_large_title_row_height">52dp</dimen>
+    <dimen name="ios_nav_bar_height">48dp</dimen>
+    <dimen name="ios_nav_title_side_margin">96dp</dimen>
+    <dimen name="ios_search_field_height">36dp</dimen>
+    <dimen name="ios_search_icon_width">32dp</dimen>
+    <dimen name="ios_search_clear_padding">9dp</dimen>
+    <dimen name="ios_row_min_height">48dp</dimen>
+    <dimen name="ios_avatar_size">40dp</dimen>
+    <dimen name="ios_tab_bar_height">52dp</dimen>
+    <dimen name="ios_tab_icon_size">25dp</dimen>
+    <dimen name="ios_tab_item_padding_top">7dp</dimen>
+    <dimen name="ios_tab_label_margin_top">3dp</dimen>
+    <dimen name="ios_hairline">0.5dp</dimen>
+    <dimen name="ios_info_button_size">44dp</dimen>
+    <dimen name="ios_info_button_padding">11dp</dimen>
+    <dimen name="ios_recents_row_min_height">60dp</dimen>
+    <dimen name="ios_recents_type_icon_size">15dp</dimen>
+    <dimen name="ios_recents_type_icon_margin">17dp</dimen>
+    <dimen name="ios_recents_text_start">40dp</dimen>
+    <dimen name="ios_recents_sim_icon_size">16dp</dimen>
+    <dimen name="ios_contact_detailed_text_start">72dp</dimen>
+    <dimen name="ios_index_width">22dp</dimen>
+    <dimen name="ios_list_bottom_padding">12dp</dimen>
+    <dimen name="ios_keypad_button_size">78dp</dimen>
+    <dimen name="ios_keypad_column_gap">28dp</dimen>
+    <dimen name="ios_keypad_row_gap">16dp</dimen>
+    <dimen name="ios_keypad_digit_margin_top">13dp</dimen>
+    <dimen name="ios_keypad_letters_margin_top">-7dp</dimen>
+    <dimen name="ios_keypad_asterisk_offset">9dp</dimen>
+    <dimen name="ios_keypad_bottom_margin">20dp</dimen>
+    <dimen name="ios_call_icon_padding">23dp</dimen>
+    <dimen name="ios_delete_icon_padding">22dp</dimen>
+    <dimen name="ios_dial_number_side_margin">32dp</dimen>
+    <dimen name="ios_dial_number_bottom_margin">8dp</dimen>
+    <dimen name="ios_add_number_height">30dp</dimen>
+    <dimen name="ios_call_button_size">78dp</dimen>
+    <dimen name="ios_call_glyph_inset">22dp</dimen>
+    <dimen name="ios_call_control_padding">24dp</dimen>
+    <dimen name="ios_call_avatar_size">112dp</dimen>
+    <dimen name="ios_call_controls_max_height">300dp</dimen>
+    <dimen name="ios_call_controls_row_gap">40dp</dimen>
+    <dimen name="ios_call_controls_bottom_margin">24dp</dimen>
+    <!-- room for the labels below the last row of call controls -->
+    <dimen name="ios_call_label_space">28dp</dimen>
+    <dimen name="ios_call_label_margin_top">6dp</dimen>
+    <dimen name="ios_call_label_max_width">104dp</dimen>
+    <dimen name="ios_call_info_top_margin">48dp</dimen>
+
+    <dimen name="ios_large_title_text_size">34sp</dimen>
+    <dimen name="ios_title_text_size">28sp</dimen>
+    <dimen name="ios_body_text_size">17sp</dimen>
+    <dimen name="ios_nav_title_text_size">17sp</dimen>
+    <dimen name="ios_subhead_text_size">15sp</dimen>
+    <dimen name="ios_footnote_text_size">13sp</dimen>
+    <dimen name="ios_caption_text_size">12sp</dimen>
+    <dimen name="ios_tab_label_text_size">10sp</dimen>
+    <dimen name="ios_index_text_size">11sp</dimen>
+    <dimen name="ios_recents_sim_id_text_size">9sp</dimen>
+    <!-- keep in dp to avoid scaling, like the dialpad digits -->
+    <dimen name="ios_keypad_digit_text_size">36dp</dimen>
+    <dimen name="ios_keypad_letters_text_size">10dp</dimen>
+    <dimen name="ios_dial_number_text_size">38dp</dimen>
+    <dimen name="ios_dial_number_min_text_size">24dp</dimen>
+    <dimen name="ios_caller_name_text_size">32sp</dimen>
+    <dimen name="ios_keypad_asterisk_text_size">50dp</dimen>
+    <dimen name="ios_keypad_letters_small_text_size">8dp</dimen>
 </resources>

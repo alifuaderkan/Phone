@@ -27,9 +27,11 @@ import org.fossify.phone.extensions.startAddContactIntent
 import org.fossify.phone.extensions.startCallWithConfirmationCheck
 import org.fossify.phone.extensions.startContactDetailsIntent
 import org.fossify.phone.helpers.RecentsHelper
+import org.fossify.phone.helpers.getIosSeparatorColor
 import org.fossify.phone.interfaces.RefreshItemsListener
 import org.fossify.phone.models.CallLogItem
 import org.fossify.phone.models.RecentCall
+import org.fossify.phone.views.IosListDecoration
 
 class RecentsFragment(
     context: Context, attributeSet: AttributeSet,
@@ -42,10 +44,19 @@ class RecentsFragment(
     private var searchQuery: String? = null
     private var recentsHelper = RecentsHelper(context)
 
+    // hairlines start at the name, after the outgoing call glyph column
+    private val listDecoration by lazy {
+        IosListDecoration(
+            context = context,
+            separatorStartInsetPx = resources.getDimensionPixelSize(R.dimen.ios_recents_text_start)
+        )
+    }
+
     override fun onFinishInflate() {
         super.onFinishInflate()
         binding = FragmentRecentsBinding.bind(this)
         innerBinding = RecentsInnerBinding(binding)
+        binding.recentsList.addItemDecoration(listDecoration)
     }
 
     override fun setupFragment() {
@@ -72,6 +83,9 @@ class RecentsFragment(
             updateTextColor(textColor)
             initDrawables()
         }
+
+        listDecoration.separatorColor = context.getIosSeparatorColor()
+        binding.recentsList.invalidateItemDecorations()
     }
 
     override fun refreshItems(invalidate: Boolean, callback: (() -> Unit)?) {
@@ -231,9 +245,8 @@ class RecentsFragment(
                     privateContacts = privateContacts
                 )
 
-                callback(
-                    groupCallsByDate(updatedCalls)
-                )
+                // iOS has no day headers, every row shows its own date
+                callback(updatedCalls)
             }
         }
     }
@@ -281,22 +294,6 @@ class RecentsFragment(
                 ?.toMutableList()
                 ?.ifEmpty { null }
         )
-    }
-
-    private fun groupCallsByDate(recentCalls: List<RecentCall>): MutableList<CallLogItem> {
-        val callLog = mutableListOf<CallLogItem>()
-        var lastDayCode = ""
-        for (call in recentCalls) {
-            val currentDayCode = call.dayCode
-            if (currentDayCode != lastDayCode) {
-                callLog += CallLogItem.Date(timestamp = call.startTS, dayCode = currentDayCode)
-                lastDayCode = currentDayCode
-            }
-
-            callLog += call
-        }
-
-        return callLog
     }
 
     private fun findContactByCall(recentCall: RecentCall): Contact? {

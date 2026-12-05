@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS-like list highlight with Material You selection color: no ripple, a short grey highlight while pressed -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:exitFadeDuration="@android:integer/config_mediumAnimTime">
+    <item
+        android:drawable="@color/you_selected_item_background_color"
+        android:state_selected="true" />
+    <item
+        android:drawable="@color/ios_pressed_highlight"
+        android:state_pressed="true" />
+    <item android:drawable="@android:color/transparent" />
+</selector>

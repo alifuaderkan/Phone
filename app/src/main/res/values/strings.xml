@@ -41,6 +41,7 @@
     <string name="always_use_this_sim">Always use this SIM for this number</string>
     <string name="unset_default_sim">Unset default SIM</string>
     <string name="calls">Calls</string>
+    <string name="mute">Mute</string>
     <string name="turn_microphone_on">Turn microphone on</string>
     <string name="turn_microphone_off">Turn microphone off</string>
     <string name="turn_speaker_on">Turn speaker on</string>

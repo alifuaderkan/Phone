@@ -25,6 +25,10 @@ abstract class MyViewPagerFragment<BINDING : MyViewPagerFragment.InnerBinding>(c
     protected lateinit var innerBinding: BINDING
     private lateinit var config: Config
 
+    /** The list of this page, used to keep the iOS large title in sync with its scroll position. */
+    val scrollingList: MyRecyclerView?
+        get() = if (::innerBinding.isInitialized) innerBinding.fragmentList ?: innerBinding.recentsList else null
+
     fun setupFragment(activity: SimpleActivity) {
         config = activity.config
         if (this.activity == null) {

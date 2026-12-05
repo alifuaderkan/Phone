@@ -5,7 +5,7 @@
     <RelativeLayout
         android:id="@+id/fragment_wrapper"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/fragment_placeholder"
@@ -41,17 +41,19 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:layoutAnimation="@anim/layout_animation"
-            android:paddingBottom="@dimen/recyclerview_fab_padding"
+            android:paddingBottom="@dimen/ios_list_bottom_padding"
             android:scrollbars="none"
             app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
 
+        <!-- iOS-like section index: small letters in the accent color, no bubble -->
         <com.reddit.indicatorfastscroll.FastScrollerView
             android:id="@+id/letter_fastscroller"
-            android:layout_width="32dp"
+            android:layout_width="@dimen/ios_index_width"
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
-            android:paddingTop="@dimen/big_margin"
-            android:paddingBottom="@dimen/big_margin" />
+            android:layout_centerVertical="true"
+            android:textAppearance="@style/IosIndexTextAppearance"
+            app:fastScrollerTextPadding="1dp" />
 
         <com.reddit.indicatorfastscroll.FastScrollerThumbView
             android:id="@+id/letter_fastscroller_thumb"
@@ -60,7 +62,8 @@
             android:layout_alignTop="@+id/letter_fastscroller"
             android:layout_alignBottom="@+id/letter_fastscroller"
             android:layout_marginEnd="@dimen/activity_margin"
-            android:layout_toStartOf="@+id/letter_fastscroller" />
+            android:layout_toStartOf="@+id/letter_fastscroller"
+            android:visibility="gone" />
 
     </RelativeLayout>
 </merge>

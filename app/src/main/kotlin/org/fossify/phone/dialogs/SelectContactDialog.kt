@@ -1,6 +1,7 @@
 package org.fossify.phone.dialogs
 
 import android.graphics.Color
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.ImageView
 import androidx.activity.addCallback
@@ -68,6 +69,8 @@ class SelectContactDialog(val activity: SimpleActivity, val contacts: List<Conta
 
     private fun MySearchMenu.updateSearchViewUi() {
         requireToolbar().beInvisible()
+        // the iOS search menu also holds a navigation bar, a dialog only needs the search field
+        findViewById<View>(R.id.ios_collapsing_toolbar)?.beGone()
         updateColors()
         setBackgroundColor(Color.TRANSPARENT)
         binding.searchBarContainer.setBackgroundColor(Color.TRANSPARENT)

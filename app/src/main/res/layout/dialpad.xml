@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    iOS-like keypad: 3 x 4 round keys with the digit above small spaced letters.
+    Shared by the dialpad and the in-call screen, the key backgrounds are set at runtime
+    from the theme colors. All ids of the original layout are kept.
+-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,265 +13,287 @@
     android:layout_alignParentBottom="true"
     android:focusableInTouchMode="true"
     android:layoutDirection="ltr"
-    android:paddingStart="@dimen/medium_margin"
-    android:paddingTop="@dimen/medium_margin"
-    android:paddingEnd="@dimen/medium_margin"
     tools:ignore="HardcodedText">
 
     <RelativeLayout
         android:id="@+id/dialpad_1_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/one"
-        app:layout_constraintBottom_toBottomOf="@+id/dialpad_2_holder"
         app:layout_constraintEnd_toStartOf="@+id/dialpad_2_holder"
+        app:layout_constraintHorizontal_chainStyle="packed"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/dialpad_2_holder">
+        app:layout_constraintTop_toTopOf="parent">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_1"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_digit_margin_top"
             android:text="1" />
-
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/dialpad_2_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/medium_margin"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/two"
-        app:layout_constraintBottom_toTopOf="@+id/dialpad_5_holder"
+        android:layout_marginStart="@dimen/ios_keypad_column_gap"
+        android:layout_marginEnd="@dimen/ios_keypad_column_gap"
         app:layout_constraintEnd_toStartOf="@+id/dialpad_3_holder"
-        app:layout_constraintStart_toEndOf="@+id/dialpad_1_holder">
+        app:layout_constraintStart_toEndOf="@+id/dialpad_1_holder"
+        app:layout_constraintTop_toTopOf="parent">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_2"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_digit_margin_top"
             android:text="2" />
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_2_letters"
-            style="@style/DialpadLetterStyle"
+            style="@style/IosKeypadLetters"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/dialpad_2"
-            android:layout_marginBottom="@dimen/small_margin"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_letters_margin_top"
             android:text="ABC" />
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/dialpad_3_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/three"
-        app:layout_constraintBottom_toBottomOf="@+id/dialpad_2_holder"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/dialpad_2_holder"
-        app:layout_constraintTop_toTopOf="@+id/dialpad_2_holder">
+        app:layout_constraintTop_toTopOf="parent">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_3"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_digit_margin_top"
             android:text="3" />
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_3_letters"
-            style="@style/DialpadLetterStyle"
+            style="@style/IosKeypadLetters"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/dialpad_3"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_letters_margin_top"
             android:text="DEF" />
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/dialpad_4_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/four"
-        app:layout_constraintBottom_toBottomOf="@+id/dialpad_5_holder"
         app:layout_constraintEnd_toStartOf="@+id/dialpad_5_holder"
+        app:layout_constraintHorizontal_chainStyle="packed"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/dialpad_5_holder">
+        android:layout_marginTop="@dimen/ios_keypad_row_gap"
+        app:layout_constraintTop_toBottomOf="@+id/dialpad_2_holder">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_4"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_digit_margin_top"
             android:text="4" />
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_4_letters"
-            style="@style/DialpadLetterStyle"
+            style="@style/IosKeypadLetters"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/dialpad_4"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_letters_margin_top"
             android:text="GHI" />
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/dialpad_5_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/medium_margin"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/five"
-        app:layout_constraintBottom_toTopOf="@+id/dialpad_8_holder"
+        android:layout_marginStart="@dimen/ios_keypad_column_gap"
+        android:layout_marginEnd="@dimen/ios_keypad_column_gap"
         app:layout_constraintEnd_toStartOf="@+id/dialpad_6_holder"
-        app:layout_constraintStart_toEndOf="@+id/dialpad_4_holder">
+        app:layout_constraintStart_toEndOf="@+id/dialpad_4_holder"
+        android:layout_marginTop="@dimen/ios_keypad_row_gap"
+        app:layout_constraintTop_toBottomOf="@+id/dialpad_2_holder">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_5"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_digit_margin_top"
             android:text="5" />
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_5_letters"
-            style="@style/DialpadLetterStyle"
+            style="@style/IosKeypadLetters"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/dialpad_5"
-            android:layout_marginBottom="@dimen/small_margin"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_letters_margin_top"
             android:text="JKL" />
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/dialpad_6_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/six"
-        app:layout_constraintBottom_toBottomOf="@+id/dialpad_5_holder"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/dialpad_5_holder"
-        app:layout_constraintTop_toTopOf="@+id/dialpad_5_holder">
+        android:layout_marginTop="@dimen/ios_keypad_row_gap"
+        app:layout_constraintTop_toBottomOf="@+id/dialpad_2_holder">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_6"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_digit_margin_top"
             android:text="6" />
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_6_letters"
-            style="@style/DialpadLetterStyle"
+            style="@style/IosKeypadLetters"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/dialpad_6"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_letters_margin_top"
             android:text="MNO" />
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/dialpad_7_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/seven"
-        app:layout_constraintBottom_toBottomOf="@+id/dialpad_8_holder"
         app:layout_constraintEnd_toStartOf="@+id/dialpad_8_holder"
+        app:layout_constraintHorizontal_chainStyle="packed"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/dialpad_8_holder">
+        android:layout_marginTop="@dimen/ios_keypad_row_gap"
+        app:layout_constraintTop_toBottomOf="@+id/dialpad_5_holder">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_7"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_digit_margin_top"
             android:text="7" />
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_7_letters"
-            style="@style/DialpadLetterStyle"
+            style="@style/IosKeypadLetters"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/dialpad_7"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_letters_margin_top"
             android:text="PQRS" />
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/dialpad_8_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/medium_margin"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/eight"
-        app:layout_constraintBottom_toTopOf="@+id/dialpad_0_holder"
+        android:layout_marginStart="@dimen/ios_keypad_column_gap"
+        android:layout_marginEnd="@dimen/ios_keypad_column_gap"
         app:layout_constraintEnd_toStartOf="@+id/dialpad_9_holder"
-        app:layout_constraintStart_toEndOf="@+id/dialpad_7_holder">
+        app:layout_constraintStart_toEndOf="@+id/dialpad_7_holder"
+        android:layout_marginTop="@dimen/ios_keypad_row_gap"
+        app:layout_constraintTop_toBottomOf="@+id/dialpad_5_holder">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_8"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_digit_margin_top"
             android:text="8" />
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_8_letters"
-            style="@style/DialpadLetterStyle"
+            style="@style/IosKeypadLetters"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/dialpad_8"
-            android:layout_marginBottom="@dimen/small_margin"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_letters_margin_top"
             android:text="TUV" />
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/dialpad_9_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/nine"
-        app:layout_constraintBottom_toBottomOf="@+id/dialpad_8_holder"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/dialpad_8_holder"
-        app:layout_constraintTop_toTopOf="@+id/dialpad_8_holder">
+        android:layout_marginTop="@dimen/ios_keypad_row_gap"
+        app:layout_constraintTop_toBottomOf="@+id/dialpad_5_holder">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_9"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_digit_margin_top"
             android:text="9" />
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_9_letters"
-            style="@style/DialpadLetterStyle"
+            style="@style/IosKeypadLetters"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/dialpad_9"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_letters_margin_top"
             android:text="WXYZ" />
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/dialpad_asterisk_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/asterisk"
-        app:layout_constraintBottom_toBottomOf="@+id/dialpad_0_holder"
         app:layout_constraintEnd_toStartOf="@+id/dialpad_0_holder"
+        app:layout_constraintHorizontal_chainStyle="packed"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/dialpad_0_holder">
+        android:layout_marginTop="@dimen/ios_keypad_row_gap"
+        app:layout_constraintTop_toBottomOf="@+id/dialpad_8_holder">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_asterisk"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadAsterisk"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
@@ -275,73 +302,71 @@
 
     <RelativeLayout
         android:id="@+id/dialpad_0_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/medium_margin"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/zero"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginStart="@dimen/ios_keypad_column_gap"
+        android:layout_marginEnd="@dimen/ios_keypad_column_gap"
         app:layout_constraintEnd_toStartOf="@+id/dialpad_hashtag_holder"
-        app:layout_constraintStart_toEndOf="@+id/dialpad_asterisk_holder">
+        app:layout_constraintStart_toEndOf="@+id/dialpad_asterisk_holder"
+        android:layout_marginTop="@dimen/ios_keypad_row_gap"
+        app:layout_constraintTop_toBottomOf="@+id/dialpad_8_holder">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_0"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_digit_margin_top"
             android:text="0" />
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_plus_letters"
-            style="@style/DialpadLetterStyle"
+            style="@style/IosKeypadLetters"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/dialpad_0"
-            android:layout_marginBottom="@dimen/small_margin"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/ios_keypad_letters_margin_top"
             android:text="+" />
-
     </RelativeLayout>
 
+    <!-- replaces the 0 key when the digits are hidden -->
     <RelativeLayout
         android:id="@+id/dialpad_plus_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/zero"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@+id/dialpad_0_holder"
-        app:layout_constraintEnd_toStartOf="@+id/dialpad_hashtag_holder"
-        app:layout_constraintStart_toEndOf="@+id/dialpad_asterisk_holder"
+        app:layout_constraintEnd_toEndOf="@+id/dialpad_0_holder"
+        app:layout_constraintStart_toStartOf="@+id/dialpad_0_holder"
         app:layout_constraintTop_toTopOf="@+id/dialpad_0_holder">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_plus_alt"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
             android:text="+" />
-
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/dialpad_hashtag_holder"
-        style="@style/DialpadButtonStyle"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        style="@style/IosKeypadKey"
         android:contentDescription="@string/hashtag"
-        app:layout_constraintBottom_toBottomOf="@+id/dialpad_0_holder"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/dialpad_0_holder"
-        app:layout_constraintTop_toTopOf="@+id/dialpad_0_holder">
+        android:layout_marginTop="@dimen/ios_keypad_row_gap"
+        app:layout_constraintTop_toBottomOf="@+id/dialpad_8_holder">
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/dialpad_hashtag"
-            style="@style/DialpadNumberStyle"
+            style="@style/IosKeypadDigit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
             android:text="#" />
-
     </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

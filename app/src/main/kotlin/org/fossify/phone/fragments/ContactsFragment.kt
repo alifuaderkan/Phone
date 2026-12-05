@@ -11,6 +11,7 @@ import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getColorStateList
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getMyContactsCursor
+import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.hasPermission
 import org.fossify.commons.extensions.normalizeString
 import org.fossify.commons.extensions.underlineText
@@ -30,17 +31,37 @@ import org.fossify.phone.extensions.handleGenericContactClick
 import org.fossify.phone.extensions.launchCreateNewContactIntent
 import org.fossify.phone.extensions.setupWithContacts
 import org.fossify.phone.extensions.startContactDetailsIntent
+import org.fossify.phone.helpers.getIosSecondaryTextColor
+import org.fossify.phone.helpers.getIosSeparatorColor
 import org.fossify.phone.interfaces.RefreshItemsListener
+import org.fossify.phone.views.IosListDecoration
 
 class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPagerFragment<MyViewPagerFragment.LettersInnerBinding>(context, attributeSet),
     RefreshItemsListener {
     private lateinit var binding: FragmentLettersLayoutBinding
     private var allContacts = ArrayList<Contact>()
+    private var isSearching = false
+
+    // iOS-like letter sections with sticky headers and inset hairlines
+    private val listDecoration by lazy {
+        IosListDecoration(
+            context = context,
+            separatorStartInsetPx = resources.getDimensionPixelSize(R.dimen.ios_list_horizontal_margin),
+            getSectionTitle = { position ->
+                if (isSearching) {
+                    null
+                } else {
+                    (binding.fragmentList.adapter as? ContactsAdapter)?.contacts?.getOrNull(position)?.getFirstLetter()
+                }
+            }
+        )
+    }
 
     override fun onFinishInflate() {
         super.onFinishInflate()
         binding = FragmentLettersLayoutBinding.bind(FragmentContactsBinding.bind(this).contactsFragment)
         innerBinding = LettersInnerBinding(binding)
+        binding.fragmentList.addItemDecoration(listDecoration)
     }
 
     override fun setupFragment() {
@@ -77,11 +98,16 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
             fragmentPlaceholder.setTextColor(textColor)
             fragmentPlaceholder2.setTextColor(properPrimaryColor)
 
-            letterFastscroller.textColor = textColor.getColorStateList()
+            letterFastscroller.textColor = properPrimaryColor.getColorStateList()
             letterFastscroller.pressedTextColor = properPrimaryColor
             letterFastscrollerThumb.setupWithFastScroller(letterFastscroller)
             letterFastscrollerThumb.textColor = properPrimaryColor.getContrastColor()
             letterFastscrollerThumb.thumbColor = properPrimaryColor.getColorStateList()
+
+            listDecoration.separatorColor = context.getIosSeparatorColor()
+            listDecoration.headerTextColor = context.getIosSecondaryTextColor()
+            listDecoration.headerBackgroundColor = context.getProperBackgroundColor()
+            fragmentList.invalidateItemDecorations()
         }
     }
 
@@ -151,12 +177,14 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
     }
 
     override fun onSearchClosed() {
+        isSearching = false
         binding.fragmentPlaceholder.beVisibleIf(allContacts.isEmpty())
         (binding.fragmentList.adapter as? ContactsAdapter)?.updateItems(allContacts)
         setupLetterFastScroller(allContacts)
     }
 
     override fun onSearchQueryChanged(text: String) {
+        isSearching = text.isNotEmpty()
         val fixedText = text.trim().replace("\\s+".toRegex(), " ")
         val shouldNormalize = fixedText.normalizeString() == fixedText
         val filtered = allContacts.filter { contact ->
