@@ -28,7 +28,7 @@ class IosTabBar @JvmOverloads constructor(
 
     private var items = listOf<Item>()
     private val hairlinePaint = Paint().apply { style = Paint.Style.FILL }
-    private val hairline = max(1f, (resources.displayMetrics.density * 0.5f).roundToInt().toFloat())
+    private val hairline = max(1f, (resources.displayMetrics.density * HAIRLINE_DP).roundToInt().toFloat())
     private var activeColor = 0
     private var inactiveColor = 0
 
@@ -121,5 +121,9 @@ class IosTabBar @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         canvas.drawRect(0f, 0f, width.toFloat(), hairline, hairlinePaint)
+    }
+
+    companion object {
+        private const val HAIRLINE_DP = 0.5f
     }
 }

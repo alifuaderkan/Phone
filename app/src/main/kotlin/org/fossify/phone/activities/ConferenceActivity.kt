@@ -6,6 +6,8 @@ import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.phone.adapters.ConferenceCallsAdapter
 import org.fossify.phone.databinding.ActivityConferenceBinding
 import org.fossify.phone.helpers.CallManager
+import org.fossify.commons.extensions.getProperBackgroundColor
+import org.fossify.phone.helpers.applyIosToolbarStyle
 
 class ConferenceActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityConferenceBinding::inflate)
@@ -15,7 +17,6 @@ class ConferenceActivity : SimpleActivity() {
         setContentView(binding.root)
         binding.apply {
             setupEdgeToEdge(padBottomSystem = listOf(conferenceList))
-            setupMaterialScrollListener(binding.conferenceList, binding.conferenceAppbar)
             conferenceList.adapter = ConferenceCallsAdapter(this@ConferenceActivity, conferenceList, ArrayList(CallManager.getConferenceCalls())) {}
         }
     }
@@ -23,5 +24,6 @@ class ConferenceActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupTopAppBar(binding.conferenceAppbar, NavigationIcon.Arrow)
+        applyIosToolbarStyle(binding.conferenceToolbar, getProperBackgroundColor())
     }
 }

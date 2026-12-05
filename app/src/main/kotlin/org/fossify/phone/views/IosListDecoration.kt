@@ -28,13 +28,17 @@ class IosListDecoration(
 ) : RecyclerView.ItemDecoration() {
 
     private val displayMetrics = context.resources.displayMetrics
-    private val hairline = max(1f, (displayMetrics.density * 0.5f).roundToInt().toFloat())
-    private val headerHeight = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 28f, displayMetrics).roundToInt()
+    private val hairline = max(1f, (displayMetrics.density * HAIRLINE_DP).roundToInt().toFloat())
+    private val headerHeight = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        HEADER_HEIGHT_DP,
+        displayMetrics
+    ).roundToInt()
 
     private val separatorPaint = Paint().apply { style = Paint.Style.FILL }
     private val headerBackgroundPaint = Paint().apply { style = Paint.Style.FILL }
     private val headerTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 15f, displayMetrics)
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, HEADER_TEXT_SIZE_SP, displayMetrics)
         typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
     }
 
@@ -144,5 +148,11 @@ class IosListDecoration(
         val textWidth = headerTextPaint.measureText(title)
         val x = if (isRtl) right - headerStartPx - textWidth else left + headerStartPx
         canvas.drawText(title, x, baseline, headerTextPaint)
+    }
+
+    companion object {
+        private const val HAIRLINE_DP = 0.5f
+        private const val HEADER_HEIGHT_DP = 28f
+        private const val HEADER_TEXT_SIZE_SP = 15f
     }
 }

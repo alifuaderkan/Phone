@@ -506,7 +506,8 @@ class RecentCallsAdapter(
                     setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize * SECONDARY_TEXT_SCALE)
                 }
 
-                // the gray line below the name: the number label or location in the call log, the duration in call details
+                // the gray line below the name: the number label or location in the call log,
+                // the duration in call details
                 val subtitle = if (isCallLog) {
                     call.specificType.ifBlank { getLocationText(call, matchingContact).orEmpty() }
                 } else if (shouldShowDuration) {
@@ -558,13 +559,18 @@ class RecentCallsAdapter(
             return null
         }
 
-        val location = phoneNumberOfflineGeocoderInstance.getDescriptionForNumber(phoneNumber, locale, defaultCountryCode)
-        val isForeignOrUnknown = phoneNumber.countryCodeSource != Phonenumber.PhoneNumber.CountryCodeSource.FROM_DEFAULT_COUNTRY &&
-            (location != locale.displayCountry || matchingContact == null)
+        val geocoder = phoneNumberOfflineGeocoderInstance
+        val location = geocoder.getDescriptionForNumber(phoneNumber, locale, defaultCountryCode)
+        val countrySource = phoneNumber.countryCodeSource
+        val isFromDefaultCountry = countrySource == Phonenumber.PhoneNumber.CountryCodeSource.FROM_DEFAULT_COUNTRY
+        val isForeignOrUnknown = !isFromDefaultCountry && (location != locale.displayCountry || matchingContact == null)
         return location.takeIf { isForeignOrUnknown && it.isNotEmpty() }
     }
 
-    /** The time for today's calls, then "Yesterday", the weekday for this week and a short date for older ones, like iOS. */
+    /**
+     * The time for today's calls, then "Yesterday", the weekday for this week
+     * and a short date for older ones, like iOS.
+     */
     private fun getIosDateText(timestamp: Long): String {
         val now = DateTime.now()
         val dayCode = timestamp.getDayCode()

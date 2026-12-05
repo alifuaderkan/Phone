@@ -146,7 +146,9 @@ class CallActivity : SimpleActivity() {
 
     /** iOS shows the typed digits instead of the caller while the keypad is open. */
     private fun setCallerInfoVisible(visible: Boolean) = binding.apply {
-        arrayOf(callerAvatar, callerNameLabel, callerNumber, callStatusLabel, holdStatusLabel, callSimImage, callSimId).forEach {
+        arrayOf(
+            callerAvatar, callerNameLabel, callerNumber, callStatusLabel, holdStatusLabel, callSimImage, callSimId
+        ).forEach {
             it.animate().alpha(if (visible) 1f else 0f).setDuration(DIALPAD_ANIMATION_DURATION).start()
         }
     }
@@ -266,7 +268,7 @@ class CallActivity : SimpleActivity() {
                 dialpadAsteriskHolder,
                 dialpadHashtagHolder
             ).forEach {
-                it.background = iosOvalStateDrawable(getColor(R.color.ios_call_button_fill), getColor(R.color.ios_call_button_fill_pressed))
+                it.background = getIosCallControlBackground()
             }
 
             dialpad0Holder.setOnLongClickListener { dialpadPressed('+'); true }
@@ -519,7 +521,11 @@ class CallActivity : SimpleActivity() {
                 setImageResource(if (route == AudioRoute.BLUETOOTH) route.iconRes else R.drawable.ic_ios_speaker_fill)
             }
             binding.callToggleSpeakerLabel.setText(
-                if (supportedAudioRoutes.contains(AudioRoute.BLUETOOTH)) org.fossify.commons.R.string.audio else R.string.audio_route_speaker
+                if (supportedAudioRoutes.contains(AudioRoute.BLUETOOTH)) {
+                    org.fossify.commons.R.string.audio
+                } else {
+                    R.string.audio_route_speaker
+                }
             )
             toggleButtonColor(binding.callToggleSpeaker, enabled = route != AudioRoute.EARPIECE && route != AudioRoute.WIRED_HEADSET)
             createOrUpdateAudioRouteChooser(supportedAudioRoutes, create = false)
@@ -933,7 +939,7 @@ class CallActivity : SimpleActivity() {
             view.background = iosPressableDrawable(Color.WHITE, oval = true)
             view.applyColorFilter(Color.BLACK)
         } else {
-            view.background = iosOvalStateDrawable(getColor(R.color.ios_call_button_fill), getColor(R.color.ios_call_button_fill_pressed))
+            view.background = getIosCallControlBackground()
             view.applyColorFilter(Color.WHITE)
         }
     }
@@ -946,4 +952,7 @@ class CallActivity : SimpleActivity() {
         binding.dialpadInput.setText("");
         return true;
     }
+
+    private fun getIosCallControlBackground() =
+        iosOvalStateDrawable(getColor(R.color.ios_call_button_fill), getColor(R.color.ios_call_button_fill_pressed))
 }

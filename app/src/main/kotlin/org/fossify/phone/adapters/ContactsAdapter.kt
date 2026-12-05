@@ -427,7 +427,9 @@ class ContactsAdapter(
 
             if (!activity.isDestroyed && isDetailedRow) {
                 val name = contact.getNameToDisplay()
-                SimpleContactsHelper(root.context).loadContactImage(contact.photoUri, itemContactImage, name, activity.getIosAvatarDrawable(name))
+                val placeholder = activity.getIosAvatarDrawable(name)
+                val helper = SimpleContactsHelper(root.context)
+                helper.loadContactImage(contact.photoUri, itemContactImage, name, placeholder)
             }
         }
     }
@@ -443,21 +445,7 @@ class ContactsAdapter(
         }
 
         binding.itemContactSubtitle.apply {
-            // while dialing, show the number that matches the typed digits
-            val matchingNumber = if (textToHighlight.isNotEmpty()) {
-                contact.phoneNumbers.firstOrNull { it.value.contains(textToHighlight) || it.normalizedNumber.contains(textToHighlight) }
-            } else {
-                null
-            }
-
-            val number = matchingNumber ?: contact.phoneNumbers.firstOrNull { it.isPrimary } ?: contact.phoneNumbers.firstOrNull()
-            val label = if (isDetailed && number != null) activity.getPhoneNumberTypeText(number.type, number.label) else ""
-            text = if (isDetailed && matchingNumber != null) {
-                TextUtils.concat("$label ", highlightDigits(matchingNumber.value, textToHighlight))
-            } else {
-                label
-            }
-
+            text = if (isDetailed) getIosRowSubtitle(contact) else ""
             setTextColor(activity.getIosSecondaryTextColor())
             setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * SUBTITLE_TEXT_SCALE)
             beVisibleIf(text.isNotEmpty())
@@ -478,6 +466,29 @@ class ContactsAdapter(
                 holder.viewLongClicked()
                 true
             }
+        }
+    }
+
+    /** The label of the number, and while dialing the number that matches the typed digits. */
+    private fun getIosRowSubtitle(contact: Contact): CharSequence {
+        val matchingNumber = if (textToHighlight.isNotEmpty()) {
+            contact.phoneNumbers.firstOrNull {
+                it.value.contains(textToHighlight) || it.normalizedNumber.contains(textToHighlight)
+            }
+        } else {
+            null
+        }
+
+        val phoneNumbers = contact.phoneNumbers
+        val number = matchingNumber
+            ?: phoneNumbers.firstOrNull { it.isPrimary }
+            ?: phoneNumbers.firstOrNull()
+            ?: return ""
+        val label = activity.getPhoneNumberTypeText(number.type, number.label)
+        return if (matchingNumber != null) {
+            TextUtils.concat("$label ", highlightDigits(matchingNumber.value, textToHighlight))
+        } else {
+            label
         }
     }
 
@@ -565,7 +576,8 @@ class ContactsAdapter(
 
         data object ItemContact : Binding {
             override fun inflate(layoutInflater: LayoutInflater, viewGroup: ViewGroup, attachToRoot: Boolean): ItemViewBinding {
-                return ItemIosContactBindingAdapter(ItemIosContactBinding.inflate(layoutInflater, viewGroup, attachToRoot))
+                val binding = ItemIosContactBinding.inflate(layoutInflater, viewGroup, attachToRoot)
+                return ItemIosContactBindingAdapter(binding)
             }
 
             override fun bind(view: View): ItemViewBinding {

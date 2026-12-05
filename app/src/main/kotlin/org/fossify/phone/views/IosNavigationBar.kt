@@ -7,6 +7,7 @@ import android.transition.AutoTransition
 import android.transition.TransitionManager
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import androidx.core.view.children
 import com.google.android.material.appbar.AppBarLayout
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
@@ -54,7 +55,13 @@ class IosNavigationBar(private val searchMenu: MySearchMenu) {
             updateBarVisibility(animate = true)
         })
 
-        views.iosSearchCancel.setOnClickListener { cancelSearch() }
+        views.iosSearchCancel.setOnClickListener {
+            if (searchMenu.isSearchOpen) {
+                searchMenu.closeSearch()
+            } else {
+                onSearchClosed()
+            }
+        }
         views.iosSearchClear.setOnClickListener { views.topToolbarSearch.setText("") }
         views.topToolbarSearch.onTextChangeListener { text ->
             views.iosSearchClear.beVisibleIf(text.isNotEmpty())
@@ -98,11 +105,10 @@ class IosNavigationBar(private val searchMenu: MySearchMenu) {
         updateBarVisibility(animate = false)
     }
 
-    fun expand(animate: Boolean = true) {
-        searchMenu.setExpanded(true, animate)
-    }
-
-    /** Collapses the large title when the shown list is not at its top, like each iOS tab keeps its own state. */
+    /**
+     * Collapses the large title when the shown list is not at its top, like each iOS tab keeps its own state.
+     * Without a list the large title is shown.
+     */
     fun syncWith(list: RecyclerView?, animate: Boolean = true) {
         val isAtTop = list == null || !list.canScrollVertically(-1)
         searchMenu.setExpanded(isAtTop, animate)
@@ -133,24 +139,14 @@ class IosNavigationBar(private val searchMenu: MySearchMenu) {
     fun tintBarButtons() {
         val accentColor = context.getProperPrimaryColor()
         val toolbar = views.topToolbar
-        toolbar.overflowIcon = context.resources.getColoredDrawableWithColor(R.drawable.ic_ios_ellipsis_circle, accentColor)
+        val resources = context.resources
+        toolbar.overflowIcon = resources.getColoredDrawableWithColor(R.drawable.ic_ios_ellipsis_circle, accentColor)
         toolbar.navigationIcon?.applyColorFilter(accentColor)
-        val menu = toolbar.menu
-        for (i in 0 until menu.size()) {
-            menu.getItem(i).icon?.mutate()?.setTint(accentColor)
-        }
-    }
-
-    private fun cancelSearch() {
-        if (searchMenu.isSearchOpen) {
-            searchMenu.closeSearch()
-        } else {
-            onSearchClosed()
-        }
+        toolbar.menu.children.forEach { it.icon?.mutate()?.setTint(accentColor) }
     }
 
     private fun onSearchOpened() {
-        beginTransition()
+        searchMenu.beginIosBarTransition()
         searchMenu.setExpanded(true, false)
         views.iosCollapsingToolbar.beGone()
         views.iosSearchCancel.beVisible()
@@ -164,7 +160,7 @@ class IosNavigationBar(private val searchMenu: MySearchMenu) {
     }
 
     private fun onSearchClosed() {
-        beginTransition()
+        searchMenu.beginIosBarTransition()
         views.iosCollapsingToolbar.beVisible()
         views.iosLargeTitle.beVisibleIf(hasLargeTitle)
         views.iosSearchCancel.beGone()
@@ -175,15 +171,6 @@ class IosNavigationBar(private val searchMenu: MySearchMenu) {
         collapseFraction = 0f
         updateTitles()
         updateBarVisibility(animate = true)
-    }
-
-    private fun beginTransition() {
-        val sceneRoot = searchMenu.parent as? ViewGroup ?: return
-        val transition = AutoTransition().apply {
-            duration = TRANSITION_DURATION
-            excludeChildren(RecyclerView::class.java, true)
-        }
-        TransitionManager.beginDelayedTransition(sceneRoot, transition)
     }
 
     private fun updateTitles() {
@@ -230,8 +217,19 @@ class IosNavigationBar(private val searchMenu: MySearchMenu) {
     }
 
     companion object {
-        private const val TRANSITION_DURATION = 200L
         private const val BAR_ANIMATION_DURATION = 150L
         private const val NAV_TITLE_FADE_START = 0.7f
     }
 }
+
+/** Animates the search field, Cancel and the titles, but not the lists below, like on iOS. */
+private fun MySearchMenu.beginIosBarTransition() {
+    val sceneRoot = parent as? ViewGroup ?: return
+    val transition = AutoTransition().apply {
+        duration = IOS_BAR_TRANSITION_DURATION
+        excludeChildren(RecyclerView::class.java, true)
+    }
+    TransitionManager.beginDelayedTransition(sceneRoot, transition)
+}
+
+private const val IOS_BAR_TRANSITION_DURATION = 200L

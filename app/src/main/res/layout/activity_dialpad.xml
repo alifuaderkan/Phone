@@ -86,7 +86,7 @@
             app:layout_constraintBottom_toTopOf="@+id/dialpad_add_number"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            tools:ignore="LabelFor"
+            tools:ignore="LabelFor,SpUsage"
             tools:text="555 0123" />
 
         <TextView

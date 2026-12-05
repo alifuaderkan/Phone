@@ -1,23 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="dialpad_button_size">68dp</dimen>
     <dimen name="dialpad_button_size_small">50dp</dimen>
     <dimen name="incoming_call_arrow_size">50dp</dimen>
     <dimen name="incoming_call_button_size">78dp</dimen>
     <dimen name="call_notification_button_size">40dp</dimen>
-    <dimen name="caller_avatar_max_size">172dp</dimen>
     <dimen name="end_call_button_margin">34dp</dimen>
     <dimen name="dialpad_bottom_padding">114dp</dimen>
-    <dimen name="call_control_max_height">240dp</dimen>
-    <dimen name="call_control_button_size">72dp</dimen>
-    <dimen name="recyclerview_fab_padding">100dp</dimen>
-
-    <dimen name="caller_name_text_size">34sp</dimen>
-    <dimen name="call_status_text_size">20sp</dimen>
 
     <!-- keep these 2 values in dp to avoid scaling -->
-    <dimen name="dialpad_text_size">28dp</dimen>
-    <dimen name="dialpad_letters_text_size">12dp</dimen>
 
     <!-- iOS-like metrics -->
     <dimen name="ios_list_horizontal_margin">20dp</dimen>
@@ -71,12 +61,10 @@
     <dimen name="ios_call_info_top_margin">48dp</dimen>
 
     <dimen name="ios_large_title_text_size">34sp</dimen>
-    <dimen name="ios_title_text_size">28sp</dimen>
     <dimen name="ios_body_text_size">17sp</dimen>
     <dimen name="ios_nav_title_text_size">17sp</dimen>
     <dimen name="ios_subhead_text_size">15sp</dimen>
     <dimen name="ios_footnote_text_size">13sp</dimen>
-    <dimen name="ios_caption_text_size">12sp</dimen>
     <dimen name="ios_tab_label_text_size">10sp</dimen>
     <dimen name="ios_index_text_size">11sp</dimen>
     <dimen name="ios_recents_sim_id_text_size">9sp</dimen>

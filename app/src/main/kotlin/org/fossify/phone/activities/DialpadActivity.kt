@@ -219,7 +219,10 @@ class DialpadActivity : SimpleActivity() {
             dialpadInput.requestFocus()
             dialpadInput.disableKeyboard()
             AutofitHelper.create(dialpadInput)
-                .setMinTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.ios_dial_number_min_text_size))
+                .setMinTextSize(
+                    TypedValue.COMPLEX_UNIT_PX,
+                    resources.getDimension(R.dimen.ios_dial_number_min_text_size)
+                )
             dialpadList.addItemDecoration(listDecoration)
         }
 

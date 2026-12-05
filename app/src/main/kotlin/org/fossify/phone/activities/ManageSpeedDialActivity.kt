@@ -19,6 +19,8 @@ import org.fossify.phone.dialogs.SelectContactDialog
 import org.fossify.phone.extensions.config
 import org.fossify.phone.interfaces.RemoveSpeedDialListener
 import org.fossify.phone.models.SpeedDial
+import org.fossify.commons.extensions.getProperBackgroundColor
+import org.fossify.phone.helpers.applyIosToolbarStyle
 
 class ManageSpeedDialActivity : SimpleActivity(), RemoveSpeedDialListener {
     private val binding by viewBinding(ActivityManageSpeedDialBinding::inflate)
@@ -32,7 +34,6 @@ class ManageSpeedDialActivity : SimpleActivity(), RemoveSpeedDialListener {
 
         binding.apply {
             setupEdgeToEdge(padBottomSystem = listOf(manageSpeedDialScrollview))
-            setupMaterialScrollListener(binding.manageSpeedDialScrollview, binding.manageSpeedDialAppbar)
 
         }
 
@@ -54,6 +55,7 @@ class ManageSpeedDialActivity : SimpleActivity(), RemoveSpeedDialListener {
     override fun onResume() {
         super.onResume()
         setupTopAppBar(binding.manageSpeedDialAppbar, NavigationIcon.Arrow)
+        applyIosToolbarStyle(binding.manageSpeedDialToolbar, getProperBackgroundColor())
     }
 
     override fun onStop() {

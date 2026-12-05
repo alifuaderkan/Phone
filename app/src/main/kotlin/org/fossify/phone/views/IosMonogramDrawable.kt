@@ -12,6 +12,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
+import androidx.core.graphics.withClip
 import kotlin.math.min
 
 /**
@@ -52,10 +53,9 @@ class IosMonogramDrawable(
         canvas.drawCircle(centerX, centerY, radius, circlePaint)
 
         if (initials.isEmpty()) {
-            canvas.save()
-            canvas.clipPath(Path().apply { addCircle(centerX, centerY, radius, Path.Direction.CW) })
-            canvas.drawPath(silhouette, glyphPaint)
-            canvas.restore()
+            canvas.withClip(Path().apply { addCircle(centerX, centerY, radius, Path.Direction.CW) }) {
+                drawPath(silhouette, glyphPaint)
+            }
         } else {
             val baseline = centerY - (textPaint.descent() + textPaint.ascent()) / 2f
             canvas.drawText(initials, centerX, baseline, textPaint)
@@ -64,10 +64,11 @@ class IosMonogramDrawable(
 
     private fun buildSilhouette(centerX: Float, centerY: Float, radius: Float) {
         silhouette.reset()
-        silhouette.addCircle(centerX, centerY - radius * 0.22f, radius * 0.36f, Path.Direction.CW)
+        val headCenterY = centerY - radius * HEAD_OFFSET_RATIO
+        silhouette.addCircle(centerX, headCenterY, radius * HEAD_RADIUS_RATIO, Path.Direction.CW)
         silhouette.addOval(
-            centerX - radius * 0.72f, centerY + radius * 0.26f,
-            centerX + radius * 0.72f, centerY + radius * 1.5f,
+            centerX - radius * BODY_HALF_WIDTH_RATIO, centerY + radius * BODY_TOP_RATIO,
+            centerX + radius * BODY_HALF_WIDTH_RATIO, centerY + radius * BODY_BOTTOM_RATIO,
             Path.Direction.CW
         )
     }
@@ -89,5 +90,10 @@ class IosMonogramDrawable(
 
     companion object {
         private const val TEXT_SIZE_RATIO = 0.4f
+        private const val HEAD_OFFSET_RATIO = 0.22f
+        private const val HEAD_RADIUS_RATIO = 0.36f
+        private const val BODY_HALF_WIDTH_RATIO = 0.72f
+        private const val BODY_TOP_RATIO = 0.26f
+        private const val BODY_BOTTOM_RATIO = 1.5f
     }
 }

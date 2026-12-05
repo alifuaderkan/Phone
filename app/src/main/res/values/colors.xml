@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ripple_foreground">#33FFFFFF</color>
-    <color name="color_missed_call">@color/md_red_500_dark</color>
-    <color name="color_outgoing_call">@color/md_green_600</color>
-    <color name="color_incoming_call">@color/md_blue_600</color>
 
     <!-- iOS-like look, the rest of the palette comes from the (Material You) app theme -->
     <color name="ios_pressed_highlight">#40808080</color>

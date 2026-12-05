@@ -553,7 +553,7 @@
                 android:maxLines="1"
                 android:textCursorDrawable="@null"
                 android:textSize="@dimen/ios_dial_number_text_size"
-                tools:ignore="LabelFor" />
+                tools:ignore="LabelFor,SpUsage" />
 
             <ImageView
                 android:id="@+id/dialpad_clear_char"

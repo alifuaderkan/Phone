@@ -427,7 +427,7 @@ class MainActivity : SimpleActivity() {
     /** Tapping the selected tab scrolls back to the top, like on iOS. */
     private fun scrollCurrentListToTop() {
         getCurrentFragment()?.scrollingList?.smoothScrollToPosition(0)
-        iosNavigationBar.expand()
+        iosNavigationBar.syncWith(null)
     }
 
     private fun refreshItems(openLastTab: Boolean = false) {
