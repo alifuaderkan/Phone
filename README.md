@@ -1,34 +1,69 @@
-# Fossify Phone
+# Fossify Phone — iOS-style edition
 <img alt="Logo" src="graphics/icon.webp" width="120" />
 
-<a href='https://play.google.com/store/apps/details?id=org.fossify.phone'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' height=80/></a> <a href="https://f-droid.org/packages/org.fossify.phone/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-en.svg" alt="Get it on F-Droid" height=80/></a> <a href="https://apt.izzysoft.de/fdroid/index/apk/org.fossify.phone"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height=80/></a>
+An unofficial redesign of [Fossify Phone](https://github.com/FossifyOrg/Phone) that looks and feels like the iOS Phone app,
+while keeping **Material You**: every color still comes from your theme or wallpaper. Only the shapes, spacing, typography
+and icons follow iOS.
 
-Empower your calls, and safeguard your data. Fossify Phone redefines the mobile app experience with unmatched privacy and efficiency. Free from ads and intrusive permissions, it's designed for seamless and secure everyday communication.
+> [!NOTE]
+> This is a personal fork. It is not affiliated with or endorsed by Fossify.
+> For the original app, see the [Fossify Phone repository](https://github.com/FossifyOrg/Phone).
 
-📱 **YOUR PRIVACY, OUR PRIORITY:**  
-Welcome to the Fossify Phone App, where your digital privacy is paramount. Switch to a mobile experience that respects your data, ensuring your personal information remains secure and private.
+## Download
 
-🚀 **SEAMLESS PERFORMANCE:**  
-The Fossify Phone App offers a fluid and responsive mobile interface, enhancing your phone's performance while safeguarding your privacy. Experience a lag-free, smooth user experience, optimized for efficiency and speed.
+Get the latest APK from **[Releases](https://github.com/alifuaderkan/Phone/releases/latest)**.
 
-🌐 **OPEN-SOURCE ASSURANCE:**  
-With the Fossify Phone App, transparency is at your fingertips. Built on an open-source foundation, our app allows you to review our code on GitHub, fostering trust and a community committed to privacy.
+The APK is signed with this fork's own key but uses the same package name as Fossify Phone, so it cannot be installed
+over the official app: uninstall Fossify Phone first. After installing, set it as the default phone app when asked.
 
-🖼️ **TAILOR-MADE CUSTOMIZATION:**  
-Customize your mobile experience with the Fossify Phone App. Adjust your app settings for a personalized interface, from thematic designs to functional preferences. Enjoy a user interface that's intuitive and uniquely yours.
+## What's different
 
-🔋 **EFFICIENT RESOURCE MANAGEMENT:**  
-The Fossify Phone App is designed for optimal resource usage, contributing to extended battery life. It's light on your phone's resources, ensuring your device runs efficiently with minimized battery drain.
-
-Download the Fossify Phone App now and step into a mobile world where privacy seamlessly blends with functionality. Your journey towards a safer, personalized mobile experience starts here.
-
-➡️ Explore more Fossify apps: https://www.fossify.org<br>
-➡️ Open-Source Code: https://www.github.com/FossifyOrg<br>
-➡️ Join the community on Reddit: https://www.reddit.com/r/Fossify<br>
-➡️ Connect on Telegram: https://t.me/Fossify
+- **Main screen:** a large title that collapses into the navigation bar, an iOS search field with Cancel and a bottom
+  tab bar with Favorites, Recents, Contacts and Keypad.
+- **Lists:** plain rows with inset hairlines, sticky letter sections and an accent-colored section index. Favorites show
+  monogram avatars and info buttons, recents show an info button and the date on every row.
+- **Keypad:** round keys with letters, a large number with "Add number to contact", matching contacts with the typed
+  digits highlighted and a green call button.
+- **Call screen:** always dark with a gradient tinted by your theme color, a monogram avatar, round labeled controls that
+  turn white when active, a red end button and Decline / Accept buttons.
+- **Settings:** grouped inset sections with gray headers, values on the right with a chevron and iOS-like switches.
+- **Icons:** original iOS-style glyphs replace the Material icons in menus, call controls, the audio route picker and
+  notifications.
 
 <div align="center">
-<img alt="App image" src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_en-US.png" width="30%">
-<img alt="App image" src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_en-US.png" width="30%">
-<img alt="App image" src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_en-US.png" width="30%">
+<img alt="Favorites" src="graphics/ios-style/favorites.webp" width="30%">
+<img alt="Recents" src="graphics/ios-style/recents.webp" width="30%">
+<img alt="Keypad" src="graphics/ios-style/keypad.webp" width="30%">
+<img alt="Call" src="graphics/ios-style/call.webp" width="30%">
+<img alt="Incoming call" src="graphics/ios-style/incoming_call.webp" width="30%">
+<img alt="Settings" src="graphics/ios-style/settings.webp" width="30%">
 </div>
+
+## Türkçe
+
+Fossify Phone'un iOS Telefon uygulamasına benzeyen, resmi olmayan bir sürümü. Material You korunuyor: bütün renkler
+temadan ya da duvar kâğıdından geliyor; şekiller, boşluklar, yazılar ve ikonlar iOS'u takip ediyor.
+
+- En son APK'yı **[Releases](https://github.com/alifuaderkan/Phone/releases/latest)** sayfasından indirin.
+- Resmi Fossify Phone ile aynı paket adını ama farklı bir imzayı kullandığı için önce resmi uygulamayı kaldırın,
+  sonra istendiğinde varsayılan telefon uygulaması olarak seçin.
+- Yenilikler: büyük başlıklar ve alt sekme çubuğu (Favoriler, Son Aramalar, Kişiler, Tuş Takımı), yuvarlak tuşlu tuş
+  takımı, koyu ve tema renginde arama ekranı, gruplu ayarlar ve iOS tarzı ikonlar.
+
+## Building
+
+```bash
+./gradlew assembleFossRelease
+```
+
+Release builds are signed with `keystore.properties` or the `SIGNING_*` environment variables,
+see [keystore.properties_sample](keystore.properties_sample).
+
+## About Fossify Phone
+
+Fossify Phone is a privacy-friendly, open-source phone app without ads or unnecessary permissions.
+Explore the other Fossify apps at https://www.fossify.org and their code at https://www.github.com/FossifyOrg.
+
+## License
+
+Fossify Phone is licensed under the [GNU General Public License v3.0](LICENSE), and so is this fork.
