@@ -41,6 +41,7 @@ import kotlin.math.max
 import kotlin.math.min
 import org.fossify.phone.views.IosPopupMenu
 import android.os.Build
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.bluetooth.BluetoothDevice
 import android.Manifest
@@ -519,7 +520,7 @@ class CallActivity : SimpleActivity() {
             // iOS calls the earpiece by the name of the phone
             val isEarpiece = current == AudioRoute.EARPIECE || current == AudioRoute.WIRED_OR_EARPIECE
             val icon = getDrawable(R.drawable.ic_ios_iphone)
-            items += IosPopupMenu.Item(AudioRoute.EARPIECE.route, Build.MODEL, icon, isEarpiece)
+            items += IosPopupMenu.Item(AudioRoute.EARPIECE.route, getPhoneName(), icon, isEarpiece)
         }
 
         if (routes.contains(AudioRoute.SPEAKER)) {
@@ -538,6 +539,12 @@ class CallActivity : SimpleActivity() {
         } else {
             CallManager.setAudioRoute(id)
         }
+    }
+
+    /** The name the user gave the phone, like "iPhone" on iOS, the model when there is none. */
+    private fun getPhoneName(): String {
+        val deviceName = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)
+        return deviceName?.takeIf { it.isNotBlank() } ?: Build.MODEL
     }
 
     @SuppressLint("MissingPermission")

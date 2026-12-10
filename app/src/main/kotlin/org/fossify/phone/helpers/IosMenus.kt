@@ -4,6 +4,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.widget.ActionMenuView
 import androidx.core.view.children
 import androidx.core.view.isEmpty
 import com.google.android.material.appbar.MaterialToolbar
@@ -42,7 +43,8 @@ fun MaterialToolbar.setupIosOverflowMenu() {
 
 private fun ViewGroup.hideMaterialOverflowButton() {
     children.forEach { child ->
-        if (child.javaClass.simpleName == OVERFLOW_BUTTON_CLASS) {
+        // the class names are shortened in release builds, the layout params still mark the overflow button
+        if ((child.layoutParams as? ActionMenuView.LayoutParams)?.isOverflowButton == true) {
             if (child.visibility != View.GONE) {
                 child.visibility = View.GONE
             }
@@ -51,5 +53,3 @@ private fun ViewGroup.hideMaterialOverflowButton() {
         }
     }
 }
-
-private const val OVERFLOW_BUTTON_CLASS = "OverflowMenuButton"
