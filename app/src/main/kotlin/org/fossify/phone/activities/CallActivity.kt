@@ -30,10 +30,8 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
 import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.*
-import org.fossify.commons.models.SimpleListItem
 import org.fossify.phone.R
 import org.fossify.phone.databinding.ActivityCallBinding
-import org.fossify.phone.dialogs.DynamicBottomSheetChooserDialog
 import org.fossify.phone.extensions.*
 import org.fossify.phone.helpers.*
 import org.fossify.phone.models.AudioRoute
@@ -41,12 +39,19 @@ import org.fossify.phone.models.CallContact
 import org.fossify.phone.views.IosMonogramDrawable
 import kotlin.math.max
 import kotlin.math.min
+import org.fossify.phone.views.IosPopupMenu
+import android.os.Build
+import android.content.pm.PackageManager
+import android.bluetooth.BluetoothDevice
+import android.Manifest
 
 class CallActivity : SimpleActivity() {
     companion object {
         private const val CALL_AVATAR_TOP_ALPHA = 0.42f
         private const val CALL_AVATAR_BOTTOM_ALPHA = 0.24f
         private const val DIALPAD_ANIMATION_DURATION = 200L
+        private const val BLUETOOTH_DEVICE_ID = 1000
+        private const val REQUEST_BLUETOOTH_CONNECT = 2000
 
         fun getStartIntent(context: Context): Intent {
             val openAppIntent = Intent(context, CallActivity::class.java)
@@ -70,7 +75,7 @@ class CallActivity : SimpleActivity() {
     private var viewsUnderDialpad = arrayListOf<Pair<View, Float>>()
     private var dialpadHeight = 0f
 
-    private var audioRouteChooserDialog: DynamicBottomSheetChooserDialog? = null
+    private var audioRouteMenu: IosPopupMenu? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -472,7 +477,11 @@ class CallActivity : SimpleActivity() {
     private fun changeCallAudioRoute() {
         val supportAudioRoutes = CallManager.getSupportedAudioRoutes()
         if (supportAudioRoutes.contains(AudioRoute.BLUETOOTH)) {
-            createOrUpdateAudioRouteChooser(supportAudioRoutes)
+            requestBluetoothNamesIfNeeded()
+            val menu = audioRouteMenu ?: IosPopupMenu(this, forceDark = true).also { audioRouteMenu = it }
+            menu.show(binding.callToggleSpeaker, getAudioRouteItems(supportAudioRoutes), above = true) {
+                onAudioRouteClicked(it.id)
+            }
         } else {
             val isSpeakerOn = !isSpeakerOn
             val newRoute = if (isSpeakerOn) CallAudioState.ROUTE_SPEAKER else CallAudioState.ROUTE_WIRED_OR_EARPIECE
@@ -480,26 +489,86 @@ class CallActivity : SimpleActivity() {
         }
     }
 
-    private fun createOrUpdateAudioRouteChooser(routes: Array<AudioRoute>, create: Boolean = true) {
-        val callAudioRoute = CallManager.getCallAudioRoute()
-        val items = routes
-            .sortedByDescending { it.route }
-            .map {
-                SimpleListItem(id = it.route, textRes = it.stringRes, imageRes = it.iconRes, selected = it == callAudioRoute)
+    /** Like iOS: the headsets by name, then the phone itself and the speaker, with a checkmark at the current one. */
+    private fun getAudioRouteItems(routes: Array<AudioRoute>): List<IosPopupMenu.Item> {
+        val current = CallManager.getCallAudioRoute()
+        val items = mutableListOf<IosPopupMenu.Item>()
+        val headsetIcon = getDrawable(R.drawable.ic_headset_vector)
+        if (routes.contains(AudioRoute.BLUETOOTH)) {
+            val devices = CallManager.getBluetoothDevices()
+            val active = CallManager.getActiveBluetoothDevice()
+            if (devices.isEmpty()) {
+                val title = getString(R.string.audio_route_bluetooth)
+                val isActive = current == AudioRoute.BLUETOOTH
+                items += IosPopupMenu.Item(AudioRoute.BLUETOOTH.route, title, headsetIcon, isActive)
+            } else {
+                devices.forEachIndexed { index, device ->
+                    val activeAddress = active?.address ?: devices.first().address
+                    val isActive = current == AudioRoute.BLUETOOTH && activeAddress == device.address
+                    val title = getBluetoothName(device) ?: getString(R.string.audio_route_bluetooth)
+                    items += IosPopupMenu.Item(BLUETOOTH_DEVICE_ID + index, title, headsetIcon, isActive)
+                }
             }
-            .toTypedArray()
+        }
 
-        if (audioRouteChooserDialog?.isVisible == true) {
-            audioRouteChooserDialog?.updateChooserItems(items)
-        } else if (create) {
-            audioRouteChooserDialog = DynamicBottomSheetChooserDialog.createChooser(
-                fragmentManager = supportFragmentManager,
-                title = R.string.choose_audio_route,
-                items = items
-            ) {
-                audioRouteChooserDialog = null
-                CallManager.setAudioRoute(it.id)
-            }
+        if (routes.contains(AudioRoute.WIRED_HEADSET)) {
+            val title = getString(AudioRoute.WIRED_HEADSET.stringRes)
+            val isActive = current == AudioRoute.WIRED_HEADSET
+            items += IosPopupMenu.Item(AudioRoute.WIRED_HEADSET.route, title, headsetIcon, isActive)
+        } else if (routes.contains(AudioRoute.EARPIECE)) {
+            // iOS calls the earpiece by the name of the phone
+            val isEarpiece = current == AudioRoute.EARPIECE || current == AudioRoute.WIRED_OR_EARPIECE
+            val icon = getDrawable(R.drawable.ic_ios_iphone)
+            items += IosPopupMenu.Item(AudioRoute.EARPIECE.route, Build.MODEL, icon, isEarpiece)
+        }
+
+        if (routes.contains(AudioRoute.SPEAKER)) {
+            val title = getString(R.string.audio_route_speaker)
+            val icon = getDrawable(R.drawable.ic_ios_speaker_fill)
+            items += IosPopupMenu.Item(AudioRoute.SPEAKER.route, title, icon, current == AudioRoute.SPEAKER)
+        }
+
+        return items
+    }
+
+    private fun onAudioRouteClicked(id: Int) {
+        val device = CallManager.getBluetoothDevices().getOrNull(id - BLUETOOTH_DEVICE_ID)
+        if (id >= BLUETOOTH_DEVICE_ID && device != null) {
+            CallManager.setBluetoothDevice(device)
+        } else {
+            CallManager.setAudioRoute(id)
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun getBluetoothName(device: BluetoothDevice): String? {
+        if (!canReadBluetoothNames()) {
+            return null
+        }
+
+        return try {
+            device.alias ?: device.name
+        } catch (_: SecurityException) {
+            null
+        }
+    }
+
+    /** The names of the headsets need a permission since Android 12, asked when the audio menu is first opened. */
+    private fun requestBluetoothNamesIfNeeded() {
+        if (!canReadBluetoothNames()) {
+            requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQUEST_BLUETOOTH_CONNECT)
+        }
+    }
+
+    private fun canReadBluetoothNames(): Boolean {
+        val permission = Manifest.permission.BLUETOOTH_CONNECT
+        return !isSPlus() || checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_BLUETOOTH_CONNECT && audioRouteMenu?.isShowing == true) {
+            audioRouteMenu?.update(getAudioRouteItems(CallManager.getSupportedAudioRoutes()))
         }
     }
 
@@ -517,8 +586,13 @@ class CallActivity : SimpleActivity() {
                 } else {
                     getString(if (isSpeakerOn) R.string.turn_speaker_off else R.string.turn_speaker_on)
                 }
-                // like iOS, show the speaker unless the audio goes to a bluetooth device
-                setImageResource(if (route == AudioRoute.BLUETOOTH) route.iconRes else R.drawable.ic_ios_speaker_fill)
+                // like iOS, the audio button shows where the sound goes while a headset is connected
+                val icon = when {
+                    !bluetoothConnected || route == AudioRoute.SPEAKER -> R.drawable.ic_ios_speaker_fill
+                    route == AudioRoute.BLUETOOTH || route == AudioRoute.WIRED_HEADSET -> R.drawable.ic_headset_vector
+                    else -> R.drawable.ic_ios_iphone
+                }
+                setImageResource(icon)
             }
             binding.callToggleSpeakerLabel.setText(
                 if (supportedAudioRoutes.contains(AudioRoute.BLUETOOTH)) {
@@ -528,7 +602,9 @@ class CallActivity : SimpleActivity() {
                 }
             )
             toggleButtonColor(binding.callToggleSpeaker, enabled = route != AudioRoute.EARPIECE && route != AudioRoute.WIRED_HEADSET)
-            createOrUpdateAudioRouteChooser(supportedAudioRoutes, create = false)
+            if (audioRouteMenu?.isShowing == true) {
+                audioRouteMenu?.update(getAudioRouteItems(supportedAudioRoutes))
+            }
 
             if (isSpeakerOn) {
                 disableProximitySensor()
@@ -806,7 +882,7 @@ class CallActivity : SimpleActivity() {
     private fun endCall() {
         CallManager.reject()
         disableProximitySensor()
-        audioRouteChooserDialog?.dismissAllowingStateLoss()
+        audioRouteMenu?.dismiss()
 
         if (isCallEnded) {
             safeFinishAndRemoveTask()

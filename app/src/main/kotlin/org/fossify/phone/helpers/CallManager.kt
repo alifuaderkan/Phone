@@ -1,5 +1,7 @@
 package org.fossify.phone.helpers
 
+import org.fossify.commons.helpers.isPiePlus
+import android.bluetooth.BluetoothDevice
 import android.annotation.SuppressLint
 import android.os.Handler
 import android.telecom.Call
@@ -113,6 +115,23 @@ class CallManager {
 
         fun setAudioRoute(newRoute: Int) {
             inCallService?.setAudioRoute(newRoute)
+        }
+
+        /** The connected Bluetooth headsets, iOS lists each of them in the audio menu. */
+        fun getBluetoothDevices(): List<BluetoothDevice> {
+            return if (isPiePlus()) getCallAudioState()?.supportedBluetoothDevices?.toList().orEmpty() else emptyList()
+        }
+
+        fun getActiveBluetoothDevice(): BluetoothDevice? {
+            return if (isPiePlus()) getCallAudioState()?.activeBluetoothDevice else null
+        }
+
+        fun setBluetoothDevice(device: BluetoothDevice) {
+            if (isPiePlus()) {
+                inCallService?.requestBluetoothAudio(device)
+            } else {
+                setAudioRoute(CallAudioState.ROUTE_BLUETOOTH)
+            }
         }
 
         private fun updateState() {

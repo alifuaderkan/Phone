@@ -63,6 +63,7 @@ import org.fossify.phone.helpers.getIosSecondaryTextColor
 import org.fossify.phone.interfaces.RefreshItemsListener
 import org.fossify.phone.models.CallLogItem
 import org.fossify.phone.models.RecentCall
+import org.fossify.phone.views.IosPopupMenu
 import org.joda.time.DateTime
 import java.util.Date
 import java.util.Locale
@@ -434,7 +435,12 @@ class RecentCallsAdapter(
                 }
                 true
             }
-            show()
+
+            // shown as an iOS context menu, the PopupMenu only holds the actions
+            val actions = menu
+            IosPopupMenu(activity).show(view, IosPopupMenu.itemsOf(activity, actions) { false }) {
+                actions.performIdentifierAction(it.id, 0)
+            }
         }
     }
 

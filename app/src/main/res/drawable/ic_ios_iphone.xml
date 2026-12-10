@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS-style glyph: the phone itself, for the audio route of its earpiece -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M9.8,2.6 H14.2 A3,3 0 0 1 17.2,5.6 V18.4 A3,3 0 0 1 14.2,21.4 H9.8 A3,3 0 0 1 6.8,18.4 V5.6 A3,3 0 0 1 9.8,2.6 Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11,4.6 H13 A0.55,0.55 0 0 1 13,5.7 H11 A0.55,0.55 0 0 1 11,4.6 Z" />
+</vector>

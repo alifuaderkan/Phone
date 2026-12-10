@@ -74,6 +74,7 @@ fun Activity.applyIosToolbarStyle(toolbar: MaterialToolbar, pageColor: Int) {
     toolbar.setTitleTextColor(getProperTextColor())
     toolbar.navigationIcon = resources.getColoredDrawableWithColor(R.drawable.ic_arrow_left_vector, accentColor)
     toolbar.overflowIcon = resources.getColoredDrawableWithColor(R.drawable.ic_ios_ellipsis_circle, accentColor)
+    toolbar.setupIosOverflowMenu()
     toolbar.menu.children.forEach { it.icon?.mutate()?.setTint(accentColor) }
 }
 

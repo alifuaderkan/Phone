@@ -24,6 +24,7 @@ import org.fossify.commons.views.MySearchMenu
 import org.fossify.phone.R
 import org.fossify.phone.databinding.MenuSearchBinding
 import org.fossify.phone.helpers.getIosBarColor
+import org.fossify.phone.helpers.setupIosOverflowMenu
 import org.fossify.phone.helpers.getIosFillColor
 import org.fossify.phone.helpers.getIosSecondaryTextColor
 import org.fossify.phone.helpers.getIosSeparatorColor
@@ -139,6 +140,7 @@ class IosNavigationBar(private val searchMenu: MySearchMenu) {
     fun tintBarButtons() {
         val accentColor = context.getProperPrimaryColor()
         val toolbar = views.topToolbar
+        toolbar.setupIosOverflowMenu()
         val resources = context.resources
         toolbar.overflowIcon = resources.getColoredDrawableWithColor(R.drawable.ic_ios_ellipsis_circle, accentColor)
         toolbar.navigationIcon?.applyColorFilter(accentColor)

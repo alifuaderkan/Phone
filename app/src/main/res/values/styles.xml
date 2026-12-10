@@ -72,4 +72,21 @@
         <item name="android:textSize">@dimen/ios_footnote_text_size</item>
     </style>
 
+    <!-- the Material overflow button is replaced by the iOS "…" button and its context menu -->
+    <style name="IosHiddenOverflowButton" parent="Widget.AppCompat.ActionButton.Overflow">
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="IosToolbarTheme">
+        <item name="actionMenuTextAppearance">@style/IosToolbarMenuText</item>
+        <item name="actionOverflowButtonStyle">@style/IosHiddenOverflowButton</item>
+    </style>
+
+    <style name="IosToolbarMenuText" parent="TextAppearance.AppCompat.Widget.ActionBar.Menu">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/ios_body_text_size</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
 </resources>

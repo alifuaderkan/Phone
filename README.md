@@ -59,6 +59,11 @@ temadan ya da duvar kâğıdından geliyor; şekiller, boşluklar, yazılar ve i
 Release builds are signed with `keystore.properties` or the `SIGNING_*` environment variables,
 see [keystore.properties_sample](keystore.properties_sample).
 
+Every push to the `claude/ponytail-hvgojg` branch is built and published under Releases by the
+[iOS-style release](.github/workflows/ios-release.yml) workflow. It needs these repository secrets
+(Settings → Secrets and variables → Actions): `SIGNING_KEYSTORE_BASE64` (the keystore, base64 encoded),
+`SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD`.
+
 ## About Fossify Phone
 
 Fossify Phone is a privacy-friendly, open-source phone app without ads or unnecessary permissions.

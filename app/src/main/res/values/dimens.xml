@@ -80,4 +80,12 @@
     <!-- iOS grouped settings -->
     <dimen name="ios_card_row_horizontal_padding">16dp</dimen>
     <dimen name="ios_card_page_bottom_padding">32dp</dimen>
+
+    <!-- iOS context menus -->
+    <dimen name="ios_menu_row_height">44dp</dimen>
+    <dimen name="ios_menu_row_padding">16dp</dimen>
+    <dimen name="ios_menu_row_vertical_padding">11dp</dimen>
+    <dimen name="ios_menu_icon_size">20dp</dimen>
+    <dimen name="ios_menu_check_size">18dp</dimen>
+    <dimen name="ios_menu_check_margin">12dp</dimen>
 </resources>

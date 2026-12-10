@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a row of an iOS context menu: an optional checkmark, the title and the icon at the end -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/ios_menu_row_highlight"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/ios_menu_row_height"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/ios_menu_row_padding"
+    android:paddingEnd="@dimen/ios_menu_row_padding">
+
+    <ImageView
+        android:id="@+id/ios_menu_check"
+        android:layout_width="@dimen/ios_menu_check_size"
+        android:layout_height="@dimen/ios_menu_check_size"
+        android:layout_marginEnd="@dimen/ios_menu_check_margin"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_check_vector"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/ios_menu_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:paddingTop="@dimen/ios_menu_row_vertical_padding"
+        android:paddingBottom="@dimen/ios_menu_row_vertical_padding"
+        android:textAlignment="viewStart"
+        tools:text="Settings" />
+
+    <ImageView
+        android:id="@+id/ios_menu_icon"
+        android:layout_width="@dimen/ios_menu_icon_size"
+        android:layout_height="@dimen/ios_menu_icon_size"
+        android:layout_marginStart="@dimen/ios_menu_check_margin"
+        android:contentDescription="@null" />
+
+</LinearLayout>

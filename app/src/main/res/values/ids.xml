@@ -2,4 +2,6 @@
 <resources>
     <!-- marks the iOS-grouped settings list and its cards -->
     <item name="ios_settings_grouped" type="id" />
+    <!-- the "…" button that opens the iOS context menu of a bar -->
+    <item name="ios_more" type="id" />
 </resources>
