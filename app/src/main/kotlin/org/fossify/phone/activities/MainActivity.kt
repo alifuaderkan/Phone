@@ -39,9 +39,11 @@ import org.fossify.phone.fragments.RecentsFragment
 import org.fossify.phone.helpers.OPEN_DIAL_PAD_AT_LAUNCH
 import org.fossify.phone.helpers.OPEN_TAB
 import org.fossify.phone.helpers.RecentsHelper
+import org.fossify.phone.helpers.getIosCellColor
 import org.fossify.phone.helpers.getIosTabBarItems
 import org.fossify.phone.helpers.getIosTabLabel
 import org.fossify.phone.helpers.getVisibleTabs
+import org.fossify.phone.helpers.iosRoundedDrawable
 import org.fossify.phone.helpers.skipTabTransition
 import org.fossify.phone.helpers.updateIosTabBarColors
 import org.fossify.phone.models.Events
@@ -86,9 +88,10 @@ class MainActivity : SimpleActivity() {
                     startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
                 }
 
-                snackbar.setBackgroundTint(getProperBackgroundColor().darkenColor())
+                // an iOS-like banner: a rounded card with the accent action
+                snackbar.view.background = iosRoundedDrawable(getIosCellColor())
                 snackbar.setTextColor(getProperTextColor())
-                snackbar.setActionTextColor(getProperTextColor())
+                snackbar.setActionTextColor(getProperPrimaryColor())
                 snackbar.show()
             }
 
