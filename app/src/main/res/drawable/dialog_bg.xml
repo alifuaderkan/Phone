@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS alerts are narrow cards with small rounded corners -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="@dimen/ios_alert_side_inset"
+    android:insetRight="@dimen/ios_alert_side_inset">
+    <shape>
+        <corners android:radius="@dimen/ios_alert_corner_radius" />
+    </shape>
+</inset>

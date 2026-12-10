@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- keeps the row text in place while the option is not picked -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <size
+        android:width="20dp"
+        android:height="20dp" />
+    <solid android:color="@android:color/transparent" />
+</shape>

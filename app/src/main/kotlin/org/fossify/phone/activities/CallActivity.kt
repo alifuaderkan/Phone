@@ -554,7 +554,8 @@ class CallActivity : SimpleActivity() {
         }
 
         return try {
-            device.alias ?: device.name
+            val alias = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) device.alias else null
+            alias ?: device.name
         } catch (_: SecurityException) {
             null
         }

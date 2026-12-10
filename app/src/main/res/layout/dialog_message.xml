@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS alert message: centered, below the title -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:viewBindingIgnore="true"
+    android:id="@+id/message_scrollview"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:lineSpacingExtra="@dimen/ios_alert_line_spacing"
+        android:paddingHorizontal="@dimen/ios_alert_padding"
+        android:paddingTop="@dimen/ios_alert_message_padding_top"
+        android:paddingBottom="@dimen/ios_alert_message_padding_bottom"
+        android:textSize="@dimen/ios_alert_message_text_size" />
+
+</ScrollView>

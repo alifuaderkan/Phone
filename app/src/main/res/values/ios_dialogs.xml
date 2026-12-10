@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS-style alerts: the names of the Fossify Commons and Material ones are reused to restyle every dialog -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="ios_alert_separator">#4D8E8E93</color>
+
+    <dimen name="ios_alert_corner_radius">14dp</dimen>
+    <dimen name="ios_alert_hairline">0.5dp</dimen>
+    <dimen name="ios_alert_padding">16dp</dimen>
+    <dimen name="ios_alert_side_inset">44dp</dimen>
+    <dimen name="ios_alert_title_padding_top">20dp</dimen>
+    <dimen name="ios_alert_title_text_size">17sp</dimen>
+    <dimen name="ios_alert_message_text_size">14sp</dimen>
+    <dimen name="ios_alert_message_padding_top">4dp</dimen>
+    <dimen name="ios_alert_message_padding_bottom">8dp</dimen>
+    <dimen name="ios_alert_line_spacing">2dp</dimen>
+    <dimen name="ios_alert_buttons_margin_top">12dp</dimen>
+    <dimen name="ios_alert_button_height">44dp</dimen>
+    <dimen name="ios_alert_button_text_size">17sp</dimen>
+    <dimen name="ios_radio_row_height">44dp</dimen>
+    <dimen name="material_dialog_corner_radius" tools:override="true">14dp</dimen>
+
+    <style name="IosAlertTitle">
+        <item name="android:gravity">center</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">@dimen/ios_alert_title_text_size</item>
+    </style>
+
+    <style name="IosAlertButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">@dimen/ios_alert_button_height</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/ios_alert_button_background</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/ios_alert_button_text_size</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <style name="IosAlertButton.Preferred">
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- Material You alerts: small rounded corners and the narrow iOS width -->
+    <style name="MaterialAlertDialog.App" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/ShapeAppearance.App.MediumComponent</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+        <item name="backgroundInsetStart">@dimen/ios_alert_side_inset</item>
+        <item name="backgroundInsetEnd">@dimen/ios_alert_side_inset</item>
+    </style>
+
+    <!-- options of a picker: a checkmark at the end instead of a radio circle -->
+    <style name="MyRadioButtonStyle" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="minHeight">@dimen/ios_radio_row_height</item>
+        <item name="android:minHeight">@dimen/ios_radio_row_height</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>
+        <item name="android:background">@drawable/ios_alert_button_background</item>
+        <item name="android:drawableEnd">@drawable/ios_radio_check</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textSize">@dimen/ios_alert_button_text_size</item>
+    </style>
+
+    <!-- the plain (not Material You) themes pick options with the same iOS checkmarks -->
+    <style name="AppTheme.Base.Core" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:colorControlHighlight">@color/activated_item_foreground</item>
+        <item name="colorControlHighlight">@color/activated_item_foreground</item>
+        <item name="bottomSheetDialogTheme">@style/BottomSheetDialogTheme</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+        <item name="windowActionModeOverlay">true</item>
+        <item name="actionOverflowMenuStyle">@style/TopPopupMenu.Overflow.Dark</item>
+        <item name="android:actionOverflowButtonStyle">@style/ActionMenuOverflowIcon</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:radioButtonStyle">@style/MyRadioButtonStyle</item>
+        <item name="radioButtonStyle">@style/MyRadioButtonStyle</item>
+    </style>
+</resources>

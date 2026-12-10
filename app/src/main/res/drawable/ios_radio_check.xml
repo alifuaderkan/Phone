@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS picks an option with a checkmark at the end of the row instead of a radio circle -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <inset android:drawable="@drawable/ios_radio_checkmark" />
+    </item>
+    <item>
+        <inset android:drawable="@drawable/ios_radio_checkmark_hidden" />
+    </item>
+</selector>
