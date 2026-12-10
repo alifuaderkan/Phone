@@ -15,6 +15,7 @@ import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.databinding.ItemConferenceCallBinding
 import org.fossify.phone.extensions.hasCapability
 import org.fossify.phone.helpers.getCallContact
+import org.fossify.phone.helpers.applyIosActionMode
 
 class ConferenceCallsAdapter(
     activity: SimpleActivity, recyclerView: MyRecyclerView, val data: ArrayList<Call>, itemClick: (Any) -> Unit
@@ -34,7 +35,9 @@ class ConferenceCallsAdapter(
 
     override fun getSelectableItemCount(): Int = data.size
 
-    override fun onActionModeCreated() {}
+    override fun onActionModeCreated() {
+        activity.applyIosActionMode(actMode)
+    }
 
     override fun onActionModeDestroyed() {}
 

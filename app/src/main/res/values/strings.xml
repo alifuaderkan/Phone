@@ -97,4 +97,6 @@
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res
     -->
     <string name="ios_more">More</string>
+    <string name="ios_done">Done</string>
+    <string name="ios_selected">%d Selected</string>
 </resources>

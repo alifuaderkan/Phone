@@ -41,7 +41,7 @@ fun MaterialToolbar.setupIosOverflowMenu() {
     }
 }
 
-private fun ViewGroup.hideMaterialOverflowButton() {
+internal fun ViewGroup.hideMaterialOverflowButton() {
     children.forEach { child ->
         // the class names are shortened in release builds, the layout params still mark the overflow button
         if ((child.layoutParams as? ActionMenuView.LayoutParams)?.isOverflowButton == true) {

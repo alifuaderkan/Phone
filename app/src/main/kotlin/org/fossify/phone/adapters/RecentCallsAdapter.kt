@@ -67,6 +67,7 @@ import org.fossify.phone.views.IosPopupMenu
 import org.joda.time.DateTime
 import java.util.Date
 import java.util.Locale
+import org.fossify.phone.helpers.applyIosActionMode
 
 class RecentCallsAdapter(
     activity: SimpleActivity,
@@ -147,7 +148,9 @@ class RecentCallsAdapter(
 
     override fun getItemKeyPosition(key: Int) = currentList.indexOfFirst { it.getItemId() == key }
 
-    override fun onActionModeCreated() {}
+    override fun onActionModeCreated() {
+        activity.applyIosActionMode(actMode)
+    }
 
     override fun onActionModeDestroyed() {}
 

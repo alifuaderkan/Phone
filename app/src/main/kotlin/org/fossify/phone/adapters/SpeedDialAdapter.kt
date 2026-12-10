@@ -9,6 +9,7 @@ import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.databinding.ItemSpeedDialBinding
 import org.fossify.phone.interfaces.RemoveSpeedDialListener
 import org.fossify.phone.models.SpeedDial
+import org.fossify.phone.helpers.applyIosActionMode
 
 class SpeedDialAdapter(
     activity: SimpleActivity, var speedDialValues: List<SpeedDial>, private val removeListener: RemoveSpeedDialListener,
@@ -40,7 +41,9 @@ class SpeedDialAdapter(
 
     override fun getItemKeyPosition(key: Int) = speedDialValues.indexOfFirst { it.hashCode() == key }
 
-    override fun onActionModeCreated() {}
+    override fun onActionModeCreated() {
+        activity.applyIosActionMode(actMode)
+    }
 
     override fun onActionModeDestroyed() {}
 

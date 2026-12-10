@@ -41,6 +41,7 @@ import org.fossify.phone.helpers.getIosSecondaryTextColor
 import org.fossify.phone.helpers.getIosStyledName
 import org.fossify.phone.interfaces.RefreshItemsListener
 import java.util.Collections
+import org.fossify.phone.helpers.applyIosActionMode
 
 /** How a contact row looks in list mode, following the iOS Phone app. */
 enum class IosContactRowStyle {
@@ -148,6 +149,7 @@ class ContactsAdapter(
     @SuppressLint("NotifyDataSetChanged")
     override fun onActionModeCreated() {
         notifyDataSetChanged()
+        activity.applyIosActionMode(actMode)
     }
 
     @SuppressLint("NotifyDataSetChanged")

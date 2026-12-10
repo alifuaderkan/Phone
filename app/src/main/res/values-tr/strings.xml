@@ -79,4 +79,6 @@
     <string name="call_notification_channel_high_priority">Arama durumu (yüksek öncelik)</string>
     <string name="calling_accounts">Arama hesapları</string>
     <string name="ios_more">Diğer</string>
+    <string name="ios_done">Bitti</string>
+    <string name="ios_selected">%d seçildi</string>
 </resources>

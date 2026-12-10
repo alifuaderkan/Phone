@@ -4,4 +4,5 @@
     <item name="ios_settings_grouped" type="id" />
     <!-- the "…" button that opens the iOS context menu of a bar -->
     <item name="ios_more" type="id" />
+    <item name="ios_done" type="id" />
 </resources>

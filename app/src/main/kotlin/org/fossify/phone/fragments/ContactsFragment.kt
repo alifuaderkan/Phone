@@ -35,6 +35,7 @@ import org.fossify.phone.helpers.getIosSecondaryTextColor
 import org.fossify.phone.helpers.getIosSeparatorColor
 import org.fossify.phone.interfaces.RefreshItemsListener
 import org.fossify.phone.views.IosListDecoration
+import org.fossify.phone.helpers.toIosSectionLetter
 
 class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPagerFragment<MyViewPagerFragment.LettersInnerBinding>(context, attributeSet),
     RefreshItemsListener {
@@ -51,7 +52,8 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
                 if (isSearching) {
                     null
                 } else {
-                    (binding.fragmentList.adapter as? ContactsAdapter)?.contacts?.getOrNull(position)?.getFirstLetter()
+                    val contact = (binding.fragmentList.adapter as? ContactsAdapter)?.contacts?.getOrNull(position)
+                    contact?.getFirstLetter()?.toIosSectionLetter()
                 }
             }
         )
