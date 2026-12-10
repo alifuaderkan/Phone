@@ -25,7 +25,10 @@ fun MaterialToolbar.setupIosOverflowMenu() {
     }
 
     // the Material overflow button would show the same actions a second time
-    viewTreeObserver.addOnGlobalLayoutListener { hideMaterialOverflowButton() }
+    viewTreeObserver.addOnGlobalLayoutListener {
+        hideMaterialOverflowButton()
+        syncIosMoreVisibility()
+    }
 
     val popup = IosPopupMenu(context)
     val icon = resources.getColoredDrawableWithColor(R.drawable.ic_ios_ellipsis_circle, context.getProperPrimaryColor())
@@ -38,6 +41,17 @@ fun MaterialToolbar.setupIosOverflowMenu() {
             popup.show(anchor, items) { menu.performIdentifierAction(it.id, 0) }
             true
         }
+    }
+}
+
+/** The "…" button only shows up when some visible action has no room in the bar. */
+private fun MaterialToolbar.syncIosMoreVisibility() {
+    val more = menu.findItem(R.id.ios_more) ?: return
+    val hasHiddenActions = menu.children.any {
+        it.itemId != R.id.ios_more && it.isVisible && findViewById<View>(it.itemId) == null
+    }
+    if (more.isVisible != hasHiddenActions) {
+        more.isVisible = hasHiddenActions
     }
 }
 
