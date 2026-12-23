@@ -11,12 +11,9 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.content.res.Configuration
-import android.graphics.Color
 import android.graphics.drawable.Icon
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.telecom.Call
 import android.widget.RemoteViews
 import org.fossify.commons.extensions.notificationManager
@@ -34,7 +31,6 @@ class CallNotificationManager(private val service: Service) {
         private const val CALL_NOTIFICATION_ID = 42
         private const val ACCEPT_CALL_CODE = 0
         private const val DECLINE_CALL_CODE = 1
-        private const val DARK_BACKGROUND = 0xFF1C1C1E.toInt()
         private val ENDED_STATES = arrayOf(Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED)
     }
 
@@ -117,49 +113,42 @@ class CallNotificationManager(private val service: Service) {
             }
 
             val notification = builder.build()
-            if (callState in ENDED_STATES) {
+            if (callState in ENDED_STATES || !isSPlus()) {
                 postNotification(callState, notification)
                 return@getCallContact
             }
 
-            if (callState != Call.STATE_RINGING) {
-                val ongoingNotification = buildOngoingNotification(
-                    channelId = channelId,
-                    callerName = callerName,
-                    status = context.getString(contentTextId),
-                    connectTime = getConnectTime(call, callState),
-                    openAppIntent = openAppPendingIntent,
-                    endCallIntent = declinePendingIntent
-                )
-                postNotification(callState, ongoingNotification, ongoingNotification)
-                return@getCallContact
-            }
+            val status = context.getString(contentTextId)
+            val person = Person.Builder()
+                .setName(callerName)
+                .setIcon(callContactAvatar?.let { Icon.createWithBitmap(it) })
+                .setImportant(true)
+                .build()
 
-            val callStyleNotification = if (isSPlus()) {
-                val person = Person.Builder()
-                    .setName(callerName)
-                    .setIcon(callContactAvatar?.let { Icon.createWithBitmap(it) })
-                    .setImportant(true)
-                    .build()
+            val callStyleBuilder = Notification.Builder(context, channelId)
+                .setSmallIcon(R.drawable.ic_phone_vector)
+                .setContentIntent(openAppPendingIntent)
+                .setCategory(Notification.CATEGORY_CALL)
+                .setOngoing(true)
 
-                val callStyleBuilder = Notification.Builder(context, channelId)
-                    .setSmallIcon(R.drawable.ic_phone_vector)
-                    .setContentIntent(openAppPendingIntent)
-                    .setCategory(Notification.CATEGORY_CALL)
-                    .setOngoing(true)
-                    .setContentText(context.getString(contentTextId))
+            if (callState == Call.STATE_RINGING) {
+                callStyleBuilder
+                    .setContentText(status)
                     .setStyle(Notification.CallStyle.forIncomingCall(person, declinePendingIntent, acceptPendingIntent))
-
-                if (isHighPriority) {
-                    callStyleBuilder.setFullScreenIntent(openAppPendingIntent, true)
-                }
-
-                callStyleBuilder.build()
             } else {
-                notification
+                callStyleBuilder
+                    .setContentText(getAudioStatus() ?: status)
+                    .setStyle(Notification.CallStyle.forOngoingCall(person, declinePendingIntent))
+                    .addAction(getAction(TOGGLE_SPEAKER, R.drawable.ic_ios_speaker_fill, R.string.audio_route_speaker))
+                    .addAction(getAction(TOGGLE_MUTE, R.drawable.ic_ios_mic_slash_fill, R.string.mute))
+                showCallTimer(callStyleBuilder, call, callState)
             }
 
-            postNotification(callState, notification, callStyleNotification)
+            if (isHighPriority) {
+                callStyleBuilder.setFullScreenIntent(openAppPendingIntent, true)
+            }
+
+            postNotification(callState, notification, callStyleBuilder.build(), openAppPendingIntent)
         }
     }
 
@@ -171,96 +160,66 @@ class CallNotificationManager(private val service: Service) {
         else -> R.string.ongoing_call
     }
 
-    private fun getConnectTime(call: Call?, callState: Int): Long {
-        return if (callState == Call.STATE_ACTIVE) call?.details?.connectTimeMillis ?: 0L else 0L
+    private fun showCallTimer(builder: Notification.Builder, call: Call?, callState: Int) {
+        val connectTime = call?.details?.connectTimeMillis ?: 0L
+        if (callState == Call.STATE_ACTIVE && connectTime > 0L) {
+            builder.setWhen(connectTime).setShowWhen(true).setUsesChronometer(true)
+        }
     }
 
-    /**
-     * Not the call style of the system, that always has the end call button first. As a colorized foreground service
-     * it is still kept at the top of the notification shade.
-     */
-    private fun buildOngoingNotification(
-        channelId: String,
-        callerName: String,
-        status: String,
-        connectTime: Long,
-        openAppIntent: PendingIntent,
-        endCallIntent: PendingIntent
-    ): Notification {
-        val nightMode = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        val isDark = nightMode == Configuration.UI_MODE_NIGHT_YES
-
-        fun getView(layoutId: Int) = RemoteViews(context.packageName, layoutId).apply {
-            val textColor = if (isDark) Color.WHITE else Color.BLACK
-            setTextColor(R.id.notification_caller_name, textColor)
-            setTextColor(R.id.notification_call_status, textColor)
-            setTextColor(R.id.notification_call_timer, textColor)
-
-            setText(R.id.notification_caller_name, callerName)
-            setText(R.id.notification_call_status, status)
-            setVisibleIf(R.id.notification_call_status, connectTime == 0L)
-            setVisibleIf(R.id.notification_call_timer, connectTime > 0L)
-            if (connectTime > 0L) {
-                val base = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - connectTime)
-                setChronometer(R.id.notification_call_timer, base, null, true)
-            }
-
-            val isSpeakerOn = CallManager.isSpeakerOn()
-            val speakerDescription = if (isSpeakerOn) R.string.turn_speaker_off else R.string.turn_speaker_on
-            setupToggle(R.id.notification_speaker, isSpeakerOn, isDark, speakerDescription, TOGGLE_SPEAKER)
-
-            val isMuted = CallManager.isMuted()
-            val muteDescription = if (isMuted) R.string.turn_microphone_on else R.string.turn_microphone_off
-            setupToggle(R.id.notification_mute, isMuted, isDark, muteDescription, TOGGLE_MUTE)
-
-            setOnClickPendingIntent(R.id.notification_end_call, endCallIntent)
-        }
-
-        return Notification.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_phone_vector)
-            .setContentIntent(openAppIntent)
-            .setCategory(Notification.CATEGORY_CALL)
-            .setOngoing(true)
-            .setShowWhen(false)
-            .setColor(if (isDark) DARK_BACKGROUND else Color.WHITE)
-            .setColorized(true)
-            .setCustomContentView(getView(R.layout.call_notification_ongoing))
-            .setCustomBigContentView(getView(R.layout.call_notification_ongoing_expanded))
-            .setStyle(Notification.DecoratedCustomViewStyle())
-            .build()
+    /** What is turned on, as the buttons of the call style look the same in both states. */
+    private fun getAudioStatus(): String? {
+        return listOfNotNull(
+            R.string.audio_route_speaker.takeIf { CallManager.isSpeakerOn() },
+            R.string.mute.takeIf { CallManager.isMuted() }
+        ).joinToString(" · ") { context.getString(it) }.ifEmpty { null }
     }
 
-    /** Like on the call screen, a control that is turned on is filled and its glyph is inverted. */
-    private fun RemoteViews.setupToggle(id: Int, isOn: Boolean, isDark: Boolean, descriptionId: Int, action: String) {
-        val background = when {
-            !isOn -> R.drawable.call_notification_button
-            isDark -> R.drawable.call_notification_button_on_dark
-            else -> R.drawable.call_notification_button_on_light
-        }
-        setInt(id, "setBackgroundResource", background)
-        setInt(id, "setColorFilter", if (isOn == isDark) Color.BLACK else Color.WHITE)
-        setContentDescription(id, context.getString(descriptionId))
-
+    private fun getAction(action: String, iconId: Int, titleId: Int): Notification.Action {
         val intent = Intent(context, CallActionReceiver::class.java).setAction(action)
-        setOnClickPendingIntent(id, PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE))
+        val pendingIntent = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+        val icon = Icon.createWithResource(context, iconId)
+        return Notification.Action.Builder(icon, context.getString(titleId), pendingIntent).build()
     }
 
     /**
-     * The call style of the system is as tall when expanded as when it pops up, unlike a custom layout, so there is no
-     * expand arrow on an incoming call. Both this style and a colorized notification require a foreground service.
+     * The call style of the system is kept at the top of the notification shade, custom layouts are not on every phone.
+     * It is also as tall when expanded as when it pops up, so there is no expand arrow on an incoming call.
      */
     private fun postNotification(
         callState: Int?,
         notification: Notification,
-        foregroundNotification: Notification? = null
+        callStyleNotification: Notification? = null,
+        fullScreenIntent: PendingIntent? = null
     ) {
         mainHandler.post {
             // it's rare but possible for the call state to change by now
             if (CallManager.getState() == callState) {
-                if (foregroundNotification == null || !startForeground(foregroundNotification)) {
+                val isPosted = callStyleNotification != null && (
+                    startForeground(callStyleNotification) || notifyCallStyle(callStyleNotification, fullScreenIntent)
+                    )
+                if (!isPosted) {
                     notificationManager.notify(CALL_NOTIFICATION_ID, notification)
                 }
             }
+        }
+    }
+
+    /**
+     * Without a foreground service the system accepts the call style only with a full screen intent. It does not open
+     * anything during a call, the notification channel used then is not important enough for that.
+     */
+    private fun notifyCallStyle(notification: Notification, fullScreenIntent: PendingIntent?): Boolean {
+        if (fullScreenIntent == null) {
+            return false
+        }
+
+        return try {
+            notification.fullScreenIntent = fullScreenIntent
+            notificationManager.notify(CALL_NOTIFICATION_ID, notification)
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 
