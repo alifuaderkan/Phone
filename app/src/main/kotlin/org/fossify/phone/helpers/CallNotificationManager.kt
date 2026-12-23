@@ -95,6 +95,10 @@ class CallNotificationManager(private val context: Context) {
                 .setContentIntent(openAppPendingIntent)
                 .setCategory(Notification.CATEGORY_CALL)
                 .setCustomContentView(collapsedView)
+                // Give the expanded and heads-up states the same layout as the collapsed one, so
+                // the system sees nothing to expand and hides the chevron in the top right.
+                .setCustomBigContentView(collapsedView)
+                .setCustomHeadsUpContentView(collapsedView)
                 .setOngoing(true)
                 .setUsesChronometer(callState == Call.STATE_ACTIVE)
                 .setChannelId(channelId)
