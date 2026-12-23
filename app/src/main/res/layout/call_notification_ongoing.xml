@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/notification_caller_name"
+            style="@style/TextAppearance.Compat.Notification.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textDirection="firstStrongLtr"
+            android:textStyle="bold"
+            tools:text="Caller name" />
+
+        <TextView
+            android:id="@+id/notification_call_status"
+            style="@style/TextAppearance.Compat.Notification.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alpha="0.8"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="@string/ongoing_call" />
+
+        <Chronometer
+            android:id="@+id/notification_call_timer"
+            style="@style/TextAppearance.Compat.Notification.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alpha="0.8"
+            android:maxLines="1"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/notification_speaker"
+        android:layout_width="@dimen/call_notification_button_size"
+        android:layout_height="@dimen/call_notification_button_size"
+        android:layout_marginStart="@dimen/small_margin"
+        android:background="@drawable/call_notification_button"
+        android:contentDescription="@string/turn_speaker_on"
+        android:padding="@dimen/medium_margin"
+        android:src="@drawable/ic_ios_speaker_fill" />
+
+    <ImageView
+        android:id="@+id/notification_mute"
+        android:layout_width="@dimen/call_notification_button_size"
+        android:layout_height="@dimen/call_notification_button_size"
+        android:layout_marginStart="@dimen/small_margin"
+        android:background="@drawable/call_notification_button"
+        android:contentDescription="@string/turn_microphone_off"
+        android:padding="@dimen/medium_margin"
+        android:src="@drawable/ic_ios_mic_slash_fill" />
+
+    <ImageView
+        android:id="@+id/notification_end_call"
+        android:layout_width="@dimen/call_notification_button_size"
+        android:layout_height="@dimen/call_notification_button_size"
+        android:layout_marginStart="@dimen/small_margin"
+        android:background="@drawable/call_notification_button_end"
+        android:contentDescription="@string/end_call"
+        android:padding="@dimen/medium_margin"
+        android:src="@drawable/ic_ios_phone_down_fill" />
+</LinearLayout>
