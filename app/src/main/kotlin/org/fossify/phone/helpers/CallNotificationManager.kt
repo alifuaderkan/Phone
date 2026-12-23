@@ -11,14 +11,11 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.graphics.Bitmap
 import android.graphics.drawable.Icon
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.telecom.Call
 import android.widget.RemoteViews
-import androidx.annotation.RequiresApi
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.extensions.setText
 import org.fossify.commons.extensions.setVisibleIf
@@ -34,7 +31,7 @@ class CallNotificationManager(private val service: Service) {
         private const val CALL_NOTIFICATION_ID = 42
         private const val ACCEPT_CALL_CODE = 0
         private const val DECLINE_CALL_CODE = 1
-        private val NOT_ONGOING_STATES = arrayOf(Call.STATE_RINGING, Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED)
+        private val ENDED_STATES = arrayOf(Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED)
     }
 
     private val context: Context = service
@@ -106,10 +103,6 @@ class CallNotificationManager(private val service: Service) {
                 .setContentIntent(openAppPendingIntent)
                 .setCategory(Notification.CATEGORY_CALL)
                 .setCustomContentView(collapsedView)
-                // Give the expanded and heads-up states the same layout as the collapsed one, so
-                // the system sees nothing to expand and hides the chevron in the top right.
-                .setCustomBigContentView(collapsedView)
-                .setCustomHeadsUpContentView(collapsedView)
                 .setOngoing(true)
                 .setUsesChronometer(callState == Call.STATE_ACTIVE)
                 .setChannelId(channelId)
@@ -120,26 +113,51 @@ class CallNotificationManager(private val service: Service) {
             }
 
             val notification = builder.build()
-            if (callState in NOT_ONGOING_STATES) {
+            if (callState in ENDED_STATES) {
                 postNotification(callState, notification)
                 return@getCallContact
             }
 
-            val ongoingNotification = if (isSPlus()) {
-                buildOngoingCallNotification(
-                    channelId = channelId,
-                    callerName = callerName,
-                    avatar = callContactAvatar,
-                    status = context.getString(contentTextId),
-                    connectTime = getConnectTime(call, callState),
-                    openAppIntent = openAppPendingIntent,
-                    hangUpIntent = declinePendingIntent
-                )
+            val callStyleNotification = if (isSPlus()) {
+                val person = Person.Builder()
+                    .setName(callerName)
+                    .setIcon(callContactAvatar?.let { Icon.createWithBitmap(it) })
+                    .setImportant(true)
+                    .build()
+
+                val callStyleBuilder = Notification.Builder(context, channelId)
+                    .setSmallIcon(R.drawable.ic_phone_vector)
+                    .setContentIntent(openAppPendingIntent)
+                    .setCategory(Notification.CATEGORY_CALL)
+                    .setOngoing(true)
+
+                if (callState == Call.STATE_RINGING) {
+                    callStyleBuilder
+                        .setContentText(context.getString(contentTextId))
+                        .setStyle(
+                            Notification.CallStyle.forIncomingCall(person, declinePendingIntent, acceptPendingIntent)
+                        )
+                } else {
+                    callStyleBuilder
+                        .setContentText(getAudioStatus() ?: context.getString(contentTextId))
+                        .setStyle(Notification.CallStyle.forOngoingCall(person, declinePendingIntent))
+                        .addAction(
+                            getAction(TOGGLE_SPEAKER, R.drawable.ic_ios_speaker_fill, R.string.audio_route_speaker)
+                        )
+                        .addAction(getAction(TOGGLE_MUTE, R.drawable.ic_ios_mic_slash_fill, R.string.mute))
+                    showCallTimer(callStyleBuilder, call, callState)
+                }
+
+                if (isHighPriority) {
+                    callStyleBuilder.setFullScreenIntent(openAppPendingIntent, true)
+                }
+
+                callStyleBuilder.build()
             } else {
                 notification
             }
 
-            postNotification(callState, notification, ongoingNotification)
+            postNotification(callState, notification, callStyleNotification)
         }
     }
 
@@ -151,58 +169,45 @@ class CallNotificationManager(private val service: Service) {
         else -> R.string.ongoing_call
     }
 
-    private fun getConnectTime(call: Call?, callState: Int): Long {
-        return if (callState == Call.STATE_ACTIVE) call?.details?.connectTimeMillis ?: 0L else 0L
+    private fun showCallTimer(builder: Notification.Builder, call: Call?, callState: Int) {
+        val connectTime = call?.details?.connectTimeMillis ?: 0L
+        if (callState == Call.STATE_ACTIVE && connectTime > 0) {
+            builder.setWhen(connectTime).setShowWhen(true).setUsesChronometer(true)
+        }
     }
 
+    /** What is turned on, as the buttons of a notification look the same in both states. */
+    private fun getAudioStatus(): String? {
+        return listOfNotNull(
+            R.string.audio_route_speaker.takeIf { CallManager.isSpeakerOn() },
+            R.string.mute.takeIf { CallManager.isMuted() }
+        ).joinToString(" · ") { context.getString(it) }.ifEmpty { null }
+    }
+
+    private fun getAction(action: String, iconId: Int, titleId: Int): Notification.Action {
+        val intent = Intent(context, CallActionReceiver::class.java).setAction(action)
+        val pendingIntent = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+        val icon = Icon.createWithResource(context, iconId)
+        return Notification.Action.Builder(icon, context.getString(titleId), pendingIntent).build()
+    }
+
+    /**
+     * The call style of the system is kept at the top of the notification shade. Unlike a custom layout it is as tall
+     * when expanded as when it pops up, so there is no expand arrow on it. It requires a foreground service.
+     */
     private fun postNotification(
         callState: Int?,
         notification: Notification,
-        ongoingNotification: Notification? = null
+        callStyleNotification: Notification? = null
     ) {
         mainHandler.post {
             // it's rare but possible for the call state to change by now
             if (CallManager.getState() == callState) {
-                if (ongoingNotification == null || !startForeground(ongoingNotification)) {
+                if (callStyleNotification == null || !startForeground(callStyleNotification)) {
                     notificationManager.notify(CALL_NOTIFICATION_ID, notification)
                 }
             }
         }
-    }
-
-    /**
-     * The system's own ongoing call style. Together with the foreground service it is kept at the top of the
-     * notification shade, and Android shows a call timer in the status bar that leads back to the call.
-     */
-    @RequiresApi(Build.VERSION_CODES.S)
-    private fun buildOngoingCallNotification(
-        channelId: String,
-        callerName: String,
-        avatar: Bitmap?,
-        status: String,
-        connectTime: Long,
-        openAppIntent: PendingIntent,
-        hangUpIntent: PendingIntent
-    ): Notification {
-        val person = Person.Builder()
-            .setName(callerName)
-            .setIcon(avatar?.let { Icon.createWithBitmap(it) })
-            .setImportant(true)
-            .build()
-
-        val builder = Notification.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_phone_vector)
-            .setContentIntent(openAppIntent)
-            .setContentText(status)
-            .setCategory(Notification.CATEGORY_CALL)
-            .setOngoing(true)
-            .setStyle(Notification.CallStyle.forOngoingCall(person, hangUpIntent))
-
-        if (connectTime > 0) {
-            builder.setWhen(connectTime).setShowWhen(true).setUsesChronometer(true)
-        }
-
-        return builder.build()
     }
 
     /** Returns false if the system refused it, a plain notification has to be shown then. */

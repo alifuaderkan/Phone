@@ -8,6 +8,8 @@ import org.fossify.phone.extensions.keyguardManager
 import org.fossify.phone.helpers.ACCEPT_CALL
 import org.fossify.phone.helpers.CallManager
 import org.fossify.phone.helpers.DECLINE_CALL
+import org.fossify.phone.helpers.TOGGLE_MUTE
+import org.fossify.phone.helpers.TOGGLE_SPEAKER
 
 class CallActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -21,6 +23,8 @@ class CallActionReceiver : BroadcastReceiver() {
             }
 
             DECLINE_CALL -> CallManager.reject()
+            TOGGLE_SPEAKER -> CallManager.toggleSpeaker()
+            TOGGLE_MUTE -> CallManager.toggleMute()
         }
     }
 }

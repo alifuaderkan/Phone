@@ -87,6 +87,11 @@ class CallService : InCallService() {
         super.onCallAudioStateChanged(audioState)
         if (audioState != null) {
             CallManager.onAudioStateChanged(audioState)
+            // the speaker and mute states are shown there, a ringing call would pop up again
+            val callState = CallManager.getState()
+            if (callState != null && callState != Call.STATE_RINGING) {
+                callNotificationManager.setupNotification()
+            }
         }
     }
 

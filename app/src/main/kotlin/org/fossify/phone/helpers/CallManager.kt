@@ -8,6 +8,7 @@ import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
 import android.telecom.VideoProfile
+import org.fossify.phone.extensions.audioManager
 import org.fossify.phone.extensions.getStateCompat
 import org.fossify.phone.extensions.hasCapability
 import org.fossify.phone.extensions.isConference
@@ -119,6 +120,28 @@ class CallManager {
 
         fun setAudioRoute(newRoute: Int) {
             inCallService?.setAudioRoute(newRoute)
+        }
+
+        fun isSpeakerOn() = getCallAudioRoute() == AudioRoute.SPEAKER
+
+        /** Turning the speaker off goes back to the Bluetooth headset if there is one. */
+        fun toggleSpeaker() {
+            val newRoute = when {
+                !isSpeakerOn() -> CallAudioState.ROUTE_SPEAKER
+                getSupportedAudioRoutes().contains(AudioRoute.BLUETOOTH) -> CallAudioState.ROUTE_BLUETOOTH
+                else -> CallAudioState.ROUTE_WIRED_OR_EARPIECE
+            }
+            setAudioRoute(newRoute)
+        }
+
+        fun isMuted() = getCallAudioState()?.isMuted == true
+
+        fun toggleMute() {
+            val service = inCallService ?: return
+            val mute = !isMuted()
+            // the call screen reads the state from the audio manager
+            service.audioManager.isMicrophoneMute = mute
+            service.setMuted(mute)
         }
 
         /** The connected Bluetooth headsets, iOS lists each of them in the audio menu. */

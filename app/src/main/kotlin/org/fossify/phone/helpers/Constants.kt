@@ -29,5 +29,7 @@ val tabsList = arrayListOf(TAB_FAVORITES, TAB_CALL_HISTORY, TAB_CONTACTS)
 private const val PATH = "org.fossify.phone.action."
 const val ACCEPT_CALL = PATH + "ACCEPT_CALL"
 const val DECLINE_CALL = PATH + "DECLINE_CALL"
+const val TOGGLE_SPEAKER = PATH + "TOGGLE_SPEAKER"
+const val TOGGLE_MUTE = PATH + "TOGGLE_MUTE"
 
 const val DIALPAD_TONE_LENGTH_MS = 150L // The length of DTMF tones in milliseconds
