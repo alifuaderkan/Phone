@@ -24,6 +24,10 @@ class CallManager {
         private val listeners = CopyOnWriteArraySet<CallManagerListener>()
 
         fun onCallAdded(call: Call) {
+            if (calls.isEmpty()) {
+                clearCallContactCache()
+            }
+
             this.call = call
             calls.add(call)
             for (listener in listeners) {
